@@ -14,6 +14,8 @@ import {
 } from "@/features/near-me/rules";
 import { useBusinesses } from "@/hooks/use-businesses";
 import { useEvents } from "@/hooks/use-events";
+import { useFeatureAccess } from "@/hooks/use-features";
+import { canUseFeature } from "@/lib/site-features";
 import { useSession } from "@/hooks/use-session";
 import { todayISO } from "@/lib/date";
 import { organizations, zipCentroids } from "@/lib/mock-data/organizations";
@@ -52,7 +54,8 @@ export function NearMe() {
   const [locating, setLocating] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
 
-  const places = useMemo(() => buildPlaces({ businesses, events, organizations, today: todayISO() }), [businesses, events]);
+  const showEvents = canUseFeature(useFeatureAccess("events"));
+  const places = useMemo(() => buildPlaces({ businesses, events: showEvents ? events : [], organizations, today: todayISO() }), [businesses, events, showEvents]);
   const results = useMemo(() => (origin ? nearby(places, origin, radius, kinds) : []), [places, origin, radius, kinds]);
   const counts = useMemo(() => (origin ? nearby(places, origin, radius).reduce<Record<string, number>>((a, p) => ({ ...a, [p.kind]: (a[p.kind] ?? 0) + 1 }), {}) : {}), [places, origin, radius]);
 

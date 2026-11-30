@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { emptyProfile, formToProfile } from "@/features/profile/profile";
 import { registerSchema, type RegisterValues } from "@/schemas/auth";
 import { authService } from "@/services/auth-service";
-import { useRegistrationOpen } from "@/hooks/use-settings";
+import { useFeatureAccess } from "@/hooks/use-features";
 import { useHydrated } from "@/hooks/use-store";
 
 function strength(pw: string) {
@@ -30,24 +30,35 @@ function strength(pw: string) {
 }
 
 export function RegisterForm() {
-  const open = useRegistrationOpen();
+  const access = useFeatureAccess("registration");
   const hydrated = useHydrated();
-  if (hydrated && !open) return <RegistrationClosed />;
+  if (hydrated && access === "hidden") return <RegistrationClosed />;
+  if (hydrated && access === "coming_soon") return <RegistrationClosed comingSoon />;
+  if (hydrated && access === "preview") {
+    return (
+      <>
+        <p role="status" className="mb-5 rounded-md border border-brass/40 bg-brass-soft px-3 py-2.5 text-sm text-sand-700">
+          Registration is not published. As an administrator you can test the form — submitting checks it without creating an account.
+        </p>
+        <OpenRegisterForm testMode />
+      </>
+    );
+  }
   return <OpenRegisterForm />;
 }
 
 /** Shown instead of the form while an administrator has paused new sign-ups. */
-function RegistrationClosed() {
+function RegistrationClosed({ comingSoon }: { comingSoon?: boolean }) {
   return (
     <div role="status" className="rounded-lg border border-sand-300 bg-sand-100 p-5 text-sm leading-relaxed text-sand-700">
-      <p className="flex items-center gap-2 font-semibold text-olive-950"><Lock className="size-4" aria-hidden /> Registration is temporarily closed</p>
+      <p className="flex items-center gap-2 font-semibold text-olive-950"><Lock className="size-4" aria-hidden /> {comingSoon ? "Registration is coming soon" : "Registration is temporarily closed"}</p>
       <p className="mt-2">We&apos;re finishing setting up Mission: SITREP and aren&apos;t accepting new accounts right now. Please check back soon.</p>
       <p className="mt-2">Already a member? <Link href="/login" className="font-semibold text-olive-700 underline-offset-2 hover:underline">Sign in</Link> as usual.</p>
     </div>
   );
 }
 
-function OpenRegisterForm() {
+function OpenRegisterForm({ testMode }: { testMode?: boolean }) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -65,6 +76,7 @@ function OpenRegisterForm() {
 
   async function onSubmit(v: RegisterValues) {
     setFormError(null);
+    if (testMode) return void toast.success("Form check passed", { description: "Preview only — no account was created." });
     try {
       const user = await authService.register({ ...formToProfile(v), email: v.email });
       toast.success(`Welcome to the community, ${user.name.split(" ")[0]}!`, { description: "Your demo account is ready." });

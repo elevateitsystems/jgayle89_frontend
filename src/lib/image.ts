@@ -1,5 +1,5 @@
 /** Reads an image file and returns a downscaled JPEG data URL (keeps localStorage small). */
-export function fileToResizedDataUrl(file: File, maxWidth = 1400, quality = 0.82): Promise<string> {
+export function fileToResizedDataUrl(file: File, maxWidth = 1400, quality = 0.82, type: "image/jpeg" | "image/png" = "image/jpeg"): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error("Could not read the file"));
@@ -14,7 +14,7 @@ export function fileToResizedDataUrl(file: File, maxWidth = 1400, quality = 0.82
         const ctx = canvas.getContext("2d");
         if (!ctx) return reject(new Error("Canvas not supported"));
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", quality));
+        resolve(canvas.toDataURL(type, quality));
       };
       img.src = reader.result as string;
     };

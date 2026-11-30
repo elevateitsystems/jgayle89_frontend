@@ -58,7 +58,7 @@ export function OfferFormSheet({ open, onOpenChange, offer, approvalNote, before
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 sm:max-w-lg">
+      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 data-[side=right]:w-full sm:max-w-lg">
         <SheetHeader className="border-b border-sand-200 p-5">
           <SheetTitle>{offer ? "Edit offer" : "New offer"}</SheetTitle>
           <SheetDescription>{approvalNote}</SheetDescription>

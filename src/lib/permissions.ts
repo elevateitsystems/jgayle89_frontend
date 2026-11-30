@@ -9,10 +9,16 @@ import type { AppUser, Permission, UserRole } from "@/types";
  * Veteran / Civilian is a profile attribute (AppUser.userType), never a role here.
  */
 
+export const PERMISSION_AREAS = ["Listings", "Members & regions", "Reviews", "Membership & revenue", "Content", "System"] as const;
+export type PermissionArea = (typeof PERMISSION_AREAS)[number];
+
 export interface PermissionInfo {
   id: Permission;
+  area: PermissionArea;
   label: string;
   description: string;
+  /** Unlocks an action or private data inside a section rather than a section of its own. */
+  capability?: boolean;
 }
 
 /**
@@ -20,30 +26,44 @@ export interface PermissionInfo {
  * all read this list, so adding one here (plus a section that requires it) is all a new area needs.
  */
 export const STAFF_PERMISSIONS: PermissionInfo[] = [
-  { id: "businesses.manage", label: "Manage business listings", description: "Add, edit and delete business listings." },
-  { id: "photos.upload", label: "Upload business photos", description: "Add or replace cover and profile photos." },
-  { id: "csv.import", label: "Import businesses (CSV)", description: "Bulk-add listings from a CSV file." },
-  { id: "events.manage", label: "Manage events", description: "Add, edit, publish and delete events." },
-  { id: "edits.review", label: "Review business edit requests", description: "Approve, reject or request changes to owner edit requests." },
-  { id: "verification.review", label: "Review business verification", description: "Review badge requests and supporting documents." },
-  { id: "badges.manage", label: "Manage business badges", description: "Assign and revoke badges on business listings." },
-  { id: "benefits.manage", label: "Manage benefits", description: "Edit entries in the veteran benefits directory." },
-  { id: "sponsorships.review", label: "Review sponsorships", description: "Approve, reject and schedule sponsorship campaigns." },
-  { id: "advertising.review", label: "Review advertising", description: "Approve, reject and schedule advertising campaigns." },
-  { id: "users.manage", label: "Manage members", description: "View members and suspend or reactivate accounts." },
-  // Structure permissions: admin-only by default, grantable one at a time.
-  { id: "categories.manage", label: "Create & edit categories", description: "Create, rename, reorder, activate or deactivate primary business categories." },
-  { id: "subcategories.manage", label: "Create & edit subcategories", description: "Create, rename, move, activate or deactivate subcategories." },
-  { id: "badge_types.manage", label: "Create & edit badge types", description: "Create badge types and edit their names, descriptions, icons and availability." },
-  { id: "offers.manage", label: "Manage offers & freebies", description: "Create, edit, approve, deactivate and remove business offers and Freebies & Discounts listings." },
-  { id: "services.manage", label: "Manage services & orders", description: "Edit marketplace services and update the status of purchased services." },
-  { id: "services.discounts", label: "Apply service discounts", description: "Create promotions directly. Without it, staff can only request a discount for admin approval." },
-  { id: "appointments.manage", label: "Manage appointments", description: "Assign, confirm, complete or cancel member appointment requests." },
+  { id: "businesses.manage", area: "Listings", label: "Manage business listings", description: "Add, edit and delete business listings." },
+  { id: "photos.upload", area: "Listings", label: "Upload business photos", description: "Add or replace cover and profile photos." },
+  { id: "csv.import", area: "Listings", label: "Import businesses (CSV)", description: "Bulk-add listings from a CSV file." },
+  { id: "categories.manage", area: "Listings", label: "Create & edit categories", description: "Create, rename, reorder, activate or deactivate primary business categories." },
+  { id: "subcategories.manage", area: "Listings", label: "Create & edit subcategories", description: "Create, rename, move, activate or deactivate subcategories." },
+  { id: "badges.manage", area: "Listings", label: "Manage badges", description: "Assign and revoke badges on business and member accounts." },
+  { id: "badge_types.manage", area: "Listings", label: "Create & edit badge types", description: "Create, edit and remove badge types, their icons, visibility and availability." },
+  { id: "badges.view_internal", area: "Listings", label: "See Staff Only badges", description: "See, search and filter by badges marked Staff Only." },
+  { id: "badges.view_admin", area: "Listings", label: "See Admin Only badges", description: "See badges marked Admin Only. Grant sparingly." },
+  { id: "users.manage", area: "Members & regions", label: "Manage members", description: "View, search and filter members and suspend or reactivate accounts." },
+  { id: "members.view_dob", area: "Members & regions", label: "View dates of birth", description: "See private dates of birth and search by birthday.", capability: true },
+  { id: "regions.manage", area: "Members & regions", label: "Manage regional groups", description: "Create, edit, delete and assign regional groups and teams. Without it, staff see only their own regions.", capability: true },
+  { id: "edits.review", area: "Reviews", label: "Review business edit requests", description: "Approve, reject or request changes to owner edit requests." },
+  { id: "verification.review", area: "Reviews", label: "Review business verification", description: "Review badge requests and supporting documents." },
+  { id: "sponsorships.review", area: "Reviews", label: "Review sponsorships", description: "Approve, reject and schedule sponsorship campaigns." },
+  { id: "advertising.review", area: "Reviews", label: "Review advertising", description: "Approve, reject and schedule advertising campaigns." },
+  { id: "offers.manage", area: "Reviews", label: "Manage offers & freebies", description: "Create, edit, approve, deactivate and remove business offers and Freebies & Discounts listings." },
+  { id: "appointments.manage", area: "Reviews", label: "Manage appointments", description: "Assign, confirm, complete or cancel member appointment requests." },
+  { id: "plans.manage", area: "Membership & revenue", label: "Manage membership plans", description: "Create and edit plans, prices and plan features." },
+  { id: "subscriptions.manage", area: "Membership & revenue", label: "Manage subscriptions & discounts", description: "Change plans, cancel subscriptions and apply discounts." },
+  { id: "payments.view", area: "Membership & revenue", label: "View payments", description: "See membership and advertising transactions." },
+  { id: "ad_products.manage", area: "Membership & revenue", label: "Manage sponsorship products", description: "Edit advertising products, sponsorship packages and promotional credits." },
+  { id: "campaigns.view", area: "Membership & revenue", label: "View advertising campaigns", description: "See every advertising and sponsorship campaign." },
+  { id: "sponsorships.manage", area: "Membership & revenue", label: "Assign sponsorships", description: "Assign sponsorship packages and promotions to businesses." },
+  { id: "services.manage", area: "Membership & revenue", label: "Manage services & orders", description: "Edit marketplace services and update the status of purchased services." },
+  { id: "services.discounts", area: "Membership & revenue", label: "Apply service discounts", description: "Create promotions directly. Without it, staff can only request a discount for admin approval." },
+  { id: "events.manage", area: "Content", label: "Manage events", description: "Add, edit, publish and delete events." },
+  { id: "benefits.manage", area: "Content", label: "Manage benefits", description: "Edit entries in the veteran benefits directory." },
+  { id: "resources.manage", area: "Content", label: "Manage resources", description: "Edit resources, their images and videos, and the Resources page banner." },
+  { id: "reports.view", area: "System", label: "View reports", description: "Open Reports & Analytics." },
+  { id: "business_analytics.view", area: "System", label: "View business analytics", description: "See analytics for any business." },
+  { id: "activity.view", area: "System", label: "View the activity log", description: "See who changed what in the back office." },
+  { id: "settings.manage", area: "System", label: "Manage settings", description: "Change site-wide settings." },
 ];
 
 export const ALL_PERMISSION_IDS = STAFF_PERMISSIONS.map((p) => p.id);
 
-type Actor = Pick<AppUser, "role" | "permissions"> | null | undefined;
+type Actor = (Pick<AppUser, "role" | "permissions"> & Pick<Partial<AppUser>, "blockedSections">) | null | undefined;
 
 export const isBackOffice = (u: Actor): boolean => !!u && (u.role === "admin" || u.role === "staff");
 export const isAdmin = (u: Actor): boolean => !!u && u.role === "admin";
@@ -55,7 +75,7 @@ export function hasPermission(u: Actor, permission: Permission): boolean {
   return u.role === "staff" && u.permissions.includes(permission);
 }
 
-/** Keep only valid, active Phase 1 permission ids (drops unknown / future ones). */
+/** Keep only valid permission ids (drops unknown ones). */
 export function sanitizePermissions(input: readonly string[]): Permission[] {
   return ALL_PERMISSION_IDS.filter((id) => input.includes(id));
 }
@@ -90,7 +110,10 @@ export type AdminSectionId =
   | "service-orders"
   | "appointments"
   | "business-analytics"
-  | "activity";
+  | "activity"
+  | "regions"
+  | "resources"
+  | "features";
 
 type Requirement =
   | { kind: "backoffice" }
@@ -120,33 +143,36 @@ export const ADMIN_SECTIONS: (AdminSection & { group: AdminGroup })[] = [
   { id: "dashboard", group: "Overview", label: "Overview", href: "/admin", exact: true, requires: { kind: "backoffice" } },
   { id: "businesses", group: "Listings & people", label: "Business Management", staffLabel: "Business Listings", href: "/admin/businesses", requires: perm("businesses.manage") },
   { id: "categories", group: "Listings & people", label: "Business Categories", href: "/admin/categories", requires: anyOf("categories.manage", "subcategories.manage") },
-  { id: "badges", group: "Listings & people", label: "Business Badges", staffLabel: "Badge Management", href: "/admin/badges", requires: anyOf("badges.manage", "badge_types.manage") },
+  { id: "badges", group: "Listings & people", label: "Badges", staffLabel: "Badge Management", href: "/admin/badges", requires: anyOf("badges.manage", "badge_types.manage", "badges.view_internal", "badges.view_admin") },
   { id: "users", group: "Listings & people", label: "User Management", href: "/admin/users", requires: perm("users.manage") },
+  { id: "regions", group: "Listings & people", label: "Regional Groups", staffLabel: "My Regions", href: "/admin/regions", requires: { kind: "backoffice" } },
   { id: "staff", group: "Listings & people", label: "Staff Management", href: "/admin/staff", requires: { kind: "admin" } },
   { id: "edit-requests", group: "Reviews", label: "Business Edit Requests", href: "/admin/edit-requests", requires: perm("edits.review") },
   { id: "verification", group: "Reviews", label: "Business Verification", href: "/admin/verification", requires: perm("verification.review") },
   { id: "sponsorship-approvals", group: "Reviews", label: "Sponsorship Approvals", href: "/admin/sponsorship-approvals", requires: perm("sponsorships.review") },
-  { id: "sponsorship-operations", group: "Reviews", label: "Sponsorship Operations", staffLabel: "Sponsorship Requests", href: "/admin/sponsorship-operations", requires: perm("sponsorships.review") },
+  { id: "sponsorship-operations", group: "Reviews", label: "Sponsorship Operations", staffLabel: "Sponsorship Requests", href: "/admin/sponsorship-operations", requires: anyOf("sponsorships.review", "sponsorships.manage") },
   { id: "advertising-reviews", group: "Reviews", label: "Advertising Reviews", href: "/admin/advertising-reviews", requires: perm("advertising.review") },
   { id: "business-offers", group: "Reviews", label: "Business Offers", href: "/admin/business-offers", requires: perm("offers.manage") },
   { id: "appointments", group: "Reviews", label: "Appointments", href: "/admin/appointments", requires: perm("appointments.manage") },
-  { id: "plans", group: "Membership & revenue", label: "Membership Plans", href: "/admin/plans", requires: { kind: "admin" } },
-  { id: "subscriptions", group: "Membership & revenue", label: "Subscriptions", href: "/admin/subscriptions", requires: { kind: "admin" } },
-  { id: "ad-products", group: "Membership & revenue", label: "Sponsorship Products", href: "/admin/ad-products", requires: { kind: "admin" } },
-  { id: "sponsorship-packages", group: "Membership & revenue", label: "Sponsorship Packages", href: "/admin/sponsorship-packages", requires: { kind: "admin" } },
-  { id: "campaigns", group: "Membership & revenue", label: "Advertising Campaigns", href: "/admin/campaigns", requires: { kind: "admin" } },
-  { id: "payments", group: "Membership & revenue", label: "Payments & Transactions", href: "/admin/payments", requires: { kind: "admin" } },
+  { id: "plans", group: "Membership & revenue", label: "Membership Plans", href: "/admin/plans", requires: perm("plans.manage") },
+  { id: "subscriptions", group: "Membership & revenue", label: "Subscriptions", href: "/admin/subscriptions", requires: perm("subscriptions.manage") },
+  { id: "ad-products", group: "Membership & revenue", label: "Sponsorship Products", href: "/admin/ad-products", requires: perm("ad_products.manage") },
+  { id: "sponsorship-packages", group: "Membership & revenue", label: "Sponsorship Packages", href: "/admin/sponsorship-packages", requires: perm("ad_products.manage") },
+  { id: "campaigns", group: "Membership & revenue", label: "Advertising Campaigns", href: "/admin/campaigns", requires: perm("campaigns.view") },
+  { id: "payments", group: "Membership & revenue", label: "Payments & Transactions", href: "/admin/payments", requires: perm("payments.view") },
   { id: "services", group: "Membership & revenue", label: "Services Marketplace", href: "/admin/services", requires: anyOf("services.manage", "services.discounts") },
   { id: "service-orders", group: "Membership & revenue", label: "Service Orders", href: "/admin/service-orders", requires: perm("services.manage") },
   { id: "events", group: "Content", label: "Events Management", staffLabel: "Events", href: "/admin/events", requires: perm("events.manage") },
   { id: "benefits", group: "Content", label: "Benefits Management", staffLabel: "Benefits", href: "/admin/benefits", requires: perm("benefits.manage") },
   { id: "freebies", group: "Content", label: "Freebies & Discounts", href: "/admin/freebies", requires: perm("offers.manage") },
+  { id: "resources", group: "Content", label: "Resources", href: "/admin/resources", requires: perm("resources.manage") },
   { id: "photos", group: "Content", label: "Photos", href: "/admin/photos", requires: perm("photos.upload") },
   { id: "import", group: "Content", label: "CSV Import", href: "/admin/import", requires: perm("csv.import") },
-  { id: "reports", group: "System", label: "Reports & Analytics", href: "/admin/reports", requires: { kind: "admin" } },
-  { id: "business-analytics", group: "System", label: "Business Analytics", href: "/admin/business-analytics", requires: { kind: "admin" } },
-  { id: "activity", group: "System", label: "Activity Log", href: "/admin/activity", requires: { kind: "admin" } },
-  { id: "settings", group: "System", label: "Settings", href: "/admin/settings", requires: { kind: "admin" } },
+  { id: "reports", group: "System", label: "Reports & Analytics", href: "/admin/reports", requires: perm("reports.view") },
+  { id: "business-analytics", group: "System", label: "Business Analytics", href: "/admin/business-analytics", requires: perm("business_analytics.view") },
+  { id: "activity", group: "System", label: "Activity Log", href: "/admin/activity", requires: perm("activity.view") },
+  { id: "features", group: "System", label: "Feature Visibility", href: "/admin/features", requires: { kind: "admin" } },
+  { id: "settings", group: "System", label: "Settings", href: "/admin/settings", requires: perm("settings.manage") },
 ];
 
 /** The label a given user should see for a section (staff sometimes get shorter wording). */
@@ -154,7 +180,9 @@ export function sectionLabel(u: Actor, s: AdminSection): string {
   return u?.role === "staff" && s.staffLabel ? s.staffLabel : s.label;
 }
 
-export function canAccessSection(u: Actor, section: Pick<AdminSection, "requires">): boolean {
+export function canAccessSection(u: Actor, section: Pick<AdminSection, "requires"> & { id?: AdminSectionId }): boolean {
+  // An administrator can switch a single section off for one employee, even if a shared permission would open it.
+  if (u?.role === "staff" && section.id && u.blockedSections?.includes(section.id)) return false;
   const r = section.requires;
   if (r.kind === "backoffice") return isBackOffice(u);
   if (r.kind === "admin") return isAdmin(u);
@@ -193,6 +221,34 @@ export function homePathFor(u: Actor): string {
 export function safeNextPath(next: string | null | undefined): string | null {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return null;
   return next;
+}
+
+/** Permissions that open a section (any one of them is enough). Empty for backoffice-wide and admin-only sections. */
+export function permissionsForSection(section: Pick<AdminSection, "requires">): Permission[] {
+  const r = section.requires;
+  return r.kind === "permission" ? [r.permission] : r.kind === "any" ? r.permissions : [];
+}
+
+/** Sections an administrator may switch on or off per employee. */
+export const GRANTABLE_SECTIONS = ADMIN_SECTIONS.filter((s) => permissionsForSection(s).length > 0);
+
+type AccessGrant = { permissions: Permission[]; blockedSections: string[] };
+
+/** Give or remove one employee's access to one section, without disturbing their other sections. */
+export function setSectionAccess(current: AccessGrant, sectionId: AdminSectionId, allowed: boolean): AccessGrant {
+  const section = GRANTABLE_SECTIONS.find((s) => s.id === sectionId);
+  if (!section) return current;
+  const needed = permissionsForSection(section);
+  const blocked = current.blockedSections.filter((id) => id !== sectionId);
+  if (allowed) {
+    const has = needed.some((p) => current.permissions.includes(p));
+    return { permissions: has ? current.permissions : [...current.permissions, needed[0]], blockedSections: blocked };
+  }
+  // Permissions used only by this section are removed; shared ones stay and the section is blocked instead.
+  const usedElsewhere = (p: Permission) => GRANTABLE_SECTIONS.some((s) => s.id !== sectionId && permissionsForSection(s).includes(p));
+  const permissions = current.permissions.filter((p) => !needed.includes(p) || usedElsewhere(p));
+  const stillOpen = needed.some((p) => permissions.includes(p));
+  return { permissions, blockedSections: stillOpen ? [...blocked, sectionId] : blocked };
 }
 
 export const ROLE_LABEL: Record<UserRole, string> = { admin: "Administrator", staff: "Staff", user: "Member" };

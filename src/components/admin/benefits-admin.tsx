@@ -151,6 +151,7 @@ export function BenefitsAdmin() {
             </NativeSelect>
           </>
         }
+        activeFilters={[...(category ? [{ key: "category", label: categories.find((c) => c.id === category)?.name ?? category, clear: () => setCategory("") }] : []), ...(state ? [{ key: "state", label: ({ published: "Active", hidden: "Inactive", unverified: "Not yet verified", expired: "Expired" } as Record<string, string>)[state] ?? state, clear: () => setState("") }] : [])]}
         noMatches={{ onClear: () => { setCategory(""); setState(""); } }}
         empty={{ title: "No benefit programs", description: "Add a program to get started." }}
       />
@@ -215,7 +216,7 @@ function BenefitSheet({ target, onClose }: { target: ManagedBenefit | "new" | nu
 
   return (
     <Sheet open={!!target} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 sm:max-w-lg">
+      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 data-[side=right]:w-full sm:max-w-lg">
         <SheetHeader className="border-b border-sand-200 p-5">
           <SheetTitle>{isNew ? "Add program" : "Edit program"}</SheetTitle>
           <SheetDescription>Use wording and links from the official source only. Saving resets the “verified” status.</SheetDescription>

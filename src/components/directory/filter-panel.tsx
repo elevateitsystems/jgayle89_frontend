@@ -4,6 +4,7 @@ import { Briefcase, Star } from "lucide-react";
 import { BadgePill } from "@/components/badges/business-badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useBadgeLookup } from "@/features/badges/hooks";
+import { appliesToBusiness } from "@/features/badges/rules";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useCategories } from "@/hooks/use-categories";
@@ -26,7 +27,8 @@ export function FilterPanel({ filters, counts, total, onChange, idPrefix = "f" }
   // Only categories marked "show in search filters" (Admin → Business Categories) appear here.
   const categories = all.filter((c) => c.showInFilters !== false);
   const { badges, counts: badgeCounts } = useBadgeLookup();
-  const activeBadges = badges.filter((b) => b.active).sort((a, b) => a.sortOrder - b.sortOrder);
+  // `badges` already excludes anything this viewer may not see; member-only badges don't apply to the directory.
+  const activeBadges = badges.filter((b) => b.active && appliesToBusiness(b)).sort((a, b) => a.sortOrder - b.sortOrder);
   return (
     <div className="space-y-7">
       <fieldset>

@@ -1,7 +1,9 @@
 "use client";
 
+import { ActiveFilters, type FilterChip } from "@/components/shared/active-filters";
+import { CollapsibleFilters } from "@/components/shared/collapsible-filters";
 import { useEffect, useMemo, useRef } from "react";
-import { ChevronLeft, ChevronRight, CircleHelp, Info, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleHelp, Info, Search } from "lucide-react";
 import { BenefitCard, BenefitCardSkeleton } from "./benefit-card";
 import { benefitCategoryIcon } from "./benefit-badges";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -42,7 +44,13 @@ export function BenefitsClient() {
     if (page !== result.page) setPage(result.page);
   }, [page, result.page, setPage]);
 
-  const hasFilters = !!(filters.q || filters.state || filters.category || filters.audience || filters.scope);
+  const chips: FilterChip[] = [
+    ...(filters.q ? [{ key: "q", label: `Search: ${filters.q}`, clear: () => update({ q: "" }) }] : []),
+    ...(filters.state ? [{ key: "state", label: stateName(filters.state), clear: () => update({ state: "" }) }] : []),
+    ...(filters.audience ? [{ key: "audience", label: benefitAudiences.find((a) => a.id === filters.audience)?.name ?? filters.audience, clear: () => update({ audience: "" }) }] : []),
+    ...(filters.scope ? [{ key: "scope", label: filters.scope === "federal" ? "Federal only" : "State only", clear: () => update({ scope: "" }) }] : []),
+    ...(filters.category ? [{ key: "category", label: categories.find((c) => c.id === filters.category)?.name ?? filters.category, clear: () => update({ category: "" }) }] : []),
+  ];
   const totalForCounts = Object.values(result.categoryCounts).reduce((a, b) => a + b, 0);
   const stateWithoutOwnPrograms = !!filters.state && !statesWithPrograms.has(filters.state);
 
@@ -61,7 +69,10 @@ export function BenefitsClient() {
             Search federal and state programs for veterans, service members and military families by state, military background and category — no account needed. We help you find potentially relevant programs; the official source decides who qualifies.
           </p>
 
-          <div role="search" className="mt-7 grid gap-3 rounded-lg bg-white p-3 shadow-card ring-1 ring-black/5 sm:grid-cols-2 sm:p-4 lg:grid-cols-[1fr_200px_220px_170px]">
+          <div role="search" className="mt-7 rounded-lg bg-white p-3 shadow-card ring-1 ring-black/5 sm:p-4">
+            <CollapsibleFilters
+              count={[filters.state, filters.audience, filters.scope].filter(Boolean).length}
+              lead={
             <label className="relative flex items-center">
               <span className="sr-only">Search benefits by keyword</span>
               <Search className="pointer-events-none absolute left-3 size-4 text-olive-600" aria-hidden />
@@ -73,6 +84,9 @@ export function BenefitsClient() {
                 className="h-11 w-full rounded-md border border-input bg-white pl-10 pr-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
               />
             </label>
+              }
+            >
+              <div className="grid gap-3 sm:grid-cols-3">
             <label className="block">
               <span className="sr-only">State</span>
               <NativeSelect value={filters.state} onChange={(e) => update({ state: e.target.value })} className="h-11">
@@ -99,11 +113,14 @@ export function BenefitsClient() {
                 <option value="state">State only</option>
               </NativeSelect>
             </label>
+              </div>
+            </CollapsibleFilters>
           </div>
         </div>
       </section>
 
       <div ref={topRef} className="container-page scroll-mt-24 py-8 sm:py-10">
+        <CollapsibleFilters count={filters.category ? 1 : 0}>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
           <CategoryPill label="All categories" count={totalForCounts} active={!filters.category} onClick={() => update({ category: "" })} />
           {categories.map((c) => {
@@ -120,7 +137,9 @@ export function BenefitsClient() {
             );
           })}
         </div>
+        </CollapsibleFilters>
 
+        <ActiveFilters chips={chips} onClearAll={clear} className="mt-5" />
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {loading ? (
@@ -133,15 +152,6 @@ export function BenefitsClient() {
               </>
             )}
           </p>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={clear}
-              className="inline-flex items-center gap-1 text-sm font-semibold text-olive-700 underline underline-offset-2 hover:text-olive-900"
-            >
-              <X className="size-3.5" aria-hidden /> Clear all filters
-            </button>
-          )}
         </div>
 
         <p className="mt-4 flex items-start gap-2 rounded-md border border-sand-300 bg-sand-100 px-3 py-2 text-xs leading-relaxed text-sand-700">

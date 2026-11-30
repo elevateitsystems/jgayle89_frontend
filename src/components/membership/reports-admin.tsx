@@ -5,6 +5,7 @@ import { BadgeCheck, CircleDollarSign, Megaphone, ShieldCheck } from "lucide-rea
 import { BarChart, HBarList } from "@/components/admin/charts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OperationsReports } from "@/components/admin/operations-reports";
+import { RegionReport } from "@/components/admin/region-report";
 import { PageHeader } from "@/components/admin/page-header";
 import { Panel, StatCard } from "@/components/dashboard/panel";
 import { useCampaigns } from "@/features/advertising/hooks";
@@ -71,9 +72,10 @@ export function ReportsAdmin() {
     <>
       <PageHeader title="Reports & analytics" description="Employee activity, appointments, revenue and membership. Sample data for this preview." />
       <Tabs defaultValue="operations">
-        <TabsList className="mb-5 h-auto max-w-full flex-wrap justify-start p-1">
+        <TabsList className="mb-5 !h-auto max-w-full flex-wrap justify-start p-1">
           <TabsTrigger value="operations" className="h-9 px-4">Listings &amp; appointments</TabsTrigger>
           <TabsTrigger value="revenue" className="h-9 px-4">Revenue &amp; membership</TabsTrigger>
+          <TabsTrigger value="regions" className="h-9 px-4">Regions</TabsTrigger>
         </TabsList>
         <TabsContent value="operations"><OperationsReports /></TabsContent>
         <TabsContent value="revenue">
@@ -100,6 +102,7 @@ export function ReportsAdmin() {
         </Panel>
       </div>
         </TabsContent>
+        <TabsContent value="regions"><RegionReport /></TabsContent>
       </Tabs>
     </>
   );

@@ -48,7 +48,7 @@ export function UserTypeFields<T extends Shape>({
   const field = (k: keyof Shape) => ({ "aria-invalid": !!errors[k], "aria-describedby": describedBy(id(k), errors[k]?.message as string | undefined) });
   const veteran = userType === "veteran";
 
-  const check = (name: "disabledVeteran" | "combatVeteran" | "purpleHeart" | "datesApproximate" | "firstResponder", label: string) => (
+  const check = (name: "disabledVeteran" | "combatVeteran" | "purpleHeart" | "datesApproximate" | "firstResponder" | "birthdayOptIn", label: string) => (
     <Controller
       control={c}
       name={name}
@@ -138,6 +138,21 @@ export function UserTypeFields<T extends Shape>({
           </div>
         </fieldset>
       )}
+
+      <fieldset className="space-y-3 rounded-md border border-sand-300 bg-white p-4">
+        <legend className="sr-only">Date of birth and birthday messages</legend>
+        <FormField
+          label="Date of birth"
+          htmlFor={id("dob")}
+          error={errors.dob?.message}
+          hint="Optional and private. Never shown publicly; only authorized Mission: SITREP staff can see it."
+          className="max-w-xs"
+        >
+          <Input id={id("dob")} type="date" autoComplete="bday" min="1900-01-01" max={new Date().toISOString().slice(0, 10)} {...field("dob")} {...r("dob")} />
+        </FormField>
+        {check("birthdayOptIn", "Send me birthday greetings, offers and member appreciation messages")}
+        <p className="text-xs text-muted-foreground">You can change this at any time in your account settings. (No messages are sent in this demo.)</p>
+      </fieldset>
 
       <fieldset className="space-y-4">
         <legend className={legend}>

@@ -4,7 +4,7 @@ import { daysFromToday } from "@/lib/date";
 import { newId } from "@/lib/slug";
 import { addDaysISO, slotsUsedDuring, validateTargeting } from "@/features/advertising/rules";
 import { businessStore } from "@/services/business-service";
-import { requireAdmin, requirePermission, type Requester, type Reviewer } from "@/services/actor";
+import { requirePermission, type Requester, type Reviewer } from "@/services/actor";
 import type { AdCampaign, AdProduct, CampaignCreative, CampaignTargeting, Permission, PromoCredit } from "@/types";
 
 /**
@@ -67,7 +67,7 @@ export const adService = {
   // ---- Admin: products
   async createProduct(input: ProductInput, admin: Reviewer): Promise<AdProduct> {
     await delay(400);
-    requireAdmin(admin, "create advertising products");
+    requirePermission(admin, "ad_products.manage", "create advertising products");
     const product: AdProduct = { ...input, id: newId("ap") };
     adProductStore.set([...products(), product]);
     return product;
@@ -75,7 +75,7 @@ export const adService = {
 
   async updateProduct(id: string, input: Partial<ProductInput>, admin: Reviewer): Promise<AdProduct> {
     await delay(400);
-    requireAdmin(admin, "edit advertising products");
+    requirePermission(admin, "ad_products.manage", "edit advertising products");
     const current = products().find((p) => p.id === id);
     if (!current) throw new Error("Product not found.");
     const next = { ...current, ...input };
@@ -85,7 +85,7 @@ export const adService = {
 
   async removeProduct(id: string, admin: Reviewer): Promise<void> {
     await delay(300);
-    requireAdmin(admin, "delete advertising products");
+    requirePermission(admin, "ad_products.manage", "delete advertising products");
     if (campaigns().some((c) => c.productId === id)) throw new Error("This package has campaign history. Deactivate it instead of deleting it.");
     const current = products().find((p) => p.id === id);
     if (!current) throw new Error("Product not found.");
@@ -95,7 +95,7 @@ export const adService = {
   // ---- Admin: promotional credits
   async grantCredit(input: { businessId: string; amount: number; reason: string; expiresOn: string }, admin: Reviewer): Promise<PromoCredit> {
     await delay(400);
-    requireAdmin(admin, "grant promotional credits");
+    requirePermission(admin, "ad_products.manage", "grant promotional credits");
     const business = businessStore.getSnapshot().find((b) => b.id === input.businessId);
     if (!business) throw new Error("Business not found.");
     if (input.amount <= 0) throw new Error("The credit must be greater than $0.");
@@ -109,7 +109,7 @@ export const adService = {
 
   async revokeCredit(id: string, admin: Reviewer): Promise<void> {
     await delay(300);
-    requireAdmin(admin, "revoke promotional credits");
+    requirePermission(admin, "ad_products.manage", "revoke promotional credits");
     creditStore.set(creditStore.getSnapshot().filter((c) => c.id !== id));
   },
 

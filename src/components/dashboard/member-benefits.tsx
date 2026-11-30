@@ -1,5 +1,7 @@
 "use client";
 
+import { ActiveFilters, type FilterChip } from "@/components/shared/active-filters";
+import { CollapsibleFilters } from "@/components/shared/collapsible-filters";
 import { useMemo, useState } from "react";
 import { ExternalLink, Landmark, Search } from "lucide-react";
 import { PageHeader } from "@/components/admin/page-header";
@@ -44,6 +46,12 @@ export function MemberBenefits() {
   const paged = paginate(results, page, PAGE_SIZE);
   const reset = () => { setQ(""); setState(homeState); setCategory(""); setAudience(""); setPage(1); };
   const viewingHome = !!homeState && state === homeState;
+  const chips: FilterChip[] = [
+    ...(q ? [{ key: "q", label: `Search: ${q}`, clear: () => { setQ(""); setPage(1); } }] : []),
+    ...(state ? [{ key: "state", label: stateName(state), clear: () => { setState(""); setPage(1); } }] : []),
+    ...(audience ? [{ key: "audience", label: benefitAudiences.find((a) => a.id === audience)?.name ?? audience, clear: () => { setAudience(""); setPage(1); } }] : []),
+    ...(category ? [{ key: "category", label: benefitCategories.find((c) => c.id === category)?.name ?? category, clear: () => { setCategory(""); setPage(1); } }] : []),
+  ];
 
   return (
     <>
@@ -61,12 +69,18 @@ export function MemberBenefits() {
         </p>
       )}
 
-      <div className="mb-6 grid gap-3 rounded-lg border bg-card p-4 shadow-card md:grid-cols-2 xl:grid-cols-[1fr_200px_200px_200px]">
+      <div className="mb-6 space-y-3 rounded-lg border bg-card p-4 shadow-card">
+        <CollapsibleFilters
+          count={chips.length}
+          lead={
         <label className="relative flex items-center">
           <span className="sr-only">Search benefits</span>
           <Search className="pointer-events-none absolute left-3 size-4 text-olive-600" aria-hidden />
           <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search by keyword (e.g. GI Bill, home loan)" className="h-10 w-full rounded-md border border-input bg-white pl-10 pr-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm" />
         </label>
+          }
+        >
+          <div className="grid gap-3 sm:grid-cols-3">
         <NativeSelect aria-label="State" value={state} onChange={(e) => { setState(e.target.value); setPage(1); }}>
           <option value="">All states</option>
           {US_STATES.map((s) => <option key={s.code} value={s.code}>{s.name}{s.code === homeState ? " (your state)" : ""}</option>)}
@@ -79,6 +93,9 @@ export function MemberBenefits() {
           <option value="">All categories</option>
           {benefitCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </NativeSelect>
+          </div>
+        </CollapsibleFilters>
+        <ActiveFilters chips={chips} onClearAll={() => { setQ(""); setState(""); setCategory(""); setAudience(""); setPage(1); }} />
       </div>
 
       <p className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground" aria-live="polite">

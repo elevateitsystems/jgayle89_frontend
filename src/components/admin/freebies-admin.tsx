@@ -122,6 +122,7 @@ export function FreebiesAdmin() {
             <NativeSelect aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)} className="w-40"><option value="">Any status</option><option value="active">Live</option><option value="inactive">Deactivated</option><option value="expired">Expired</option></NativeSelect>
           </>
         }
+        activeFilters={[...(category ? [{ key: "category", label: categories.find((c) => c.id === category)?.name ?? category, clear: () => setCategory("") }] : []), ...(status ? [{ key: "status", label: ({ active: "Live", inactive: "Deactivated", expired: "Expired" } as Record<string, string>)[status] ?? status, clear: () => setStatus("") }] : [])]}
         noMatches={{ onClear: () => { setCategory(""); setStatus(""); } }}
         empty={{ title: "No listings yet", description: "Add the first freebie or discount." }}
       />
@@ -169,7 +170,7 @@ function FreebieSheet({ target, onClose }: { target: Freebie | "new" | null; onC
 
   return (
     <Sheet open={!!target} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 sm:max-w-lg">
+      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 data-[side=right]:w-full sm:max-w-lg">
         <SheetHeader className="border-b border-sand-200 p-5">
           <SheetTitle>{isNew ? "Add a freebie or discount" : "Edit listing"}</SheetTitle>
           <SheetDescription>Shown publicly in Freebies &amp; Discounts. Use the company&apos;s own wording and link.</SheetDescription>

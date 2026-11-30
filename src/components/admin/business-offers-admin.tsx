@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Check, Eye, EyeOff, MessageSquareWarning, MoreHorizontal, NotebookPen, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import { AdminBusinessLink } from "./entity-links";
+import { AdminBusinessLink, AdminMemberLink } from "./entity-links";
 import { SearchableBusinessSelector } from "./searchable-business-selector";
 import { PageHeader } from "./page-header";
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
@@ -67,7 +67,6 @@ export function BusinessOffersAdmin() {
         <span className="block max-w-[18rem]">
           <span className="block truncate font-semibold text-olive-950">{o.title}</span>
           <span className="block truncate text-xs text-muted-foreground">{o.discountText} · {OFFER_AUDIENCE_LABEL[o.audience]}</span>
-          <span className="block truncate text-xs sm:hidden"><AdminBusinessLink businessId={o.businessId} className="font-medium" /></span>
           {o.talkRequested && <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-destructive"><MessageSquareWarning className="size-3" aria-hidden /> Owner asked to speak with staff</span>}
         </span>
       ),
@@ -85,7 +84,7 @@ export function BusinessOffersAdmin() {
         );
       },
     },
-    { id: "origin", header: "Submitted by", hideBelow: "lg", sort: (o) => o.origin, cell: (o) => <span className="text-sm">{o.createdByName} <span className="text-xs text-muted-foreground">({o.origin === "owner" ? "owner" : "staff"})</span></span> },
+    { id: "origin", header: "Submitted by", hideBelow: "lg", sort: (o) => o.origin, cell: (o) => <span className="text-sm"><AdminMemberLink userId={o.createdById} name={o.createdByName} className="font-medium" /> <span className="text-xs text-muted-foreground">({o.origin === "owner" ? "owner" : "staff"})</span></span> },
     { id: "dates", header: "Runs", hideBelow: "md", sort: (o) => o.startsOn, cell: (o) => <span className="text-sm">{formatDate(o.startsOn)}{o.expiresOn ? ` – ${formatDate(o.expiresOn)}` : " · ongoing"}</span> },
     {
       id: "act", header: "Actions", srOnlyHeader: true,
@@ -137,6 +136,7 @@ export function BusinessOffersAdmin() {
             {STATUS_FILTERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </NativeSelect>
         }
+        activeFilters={[...(filter ? [{ key: "filter", label: STATUS_FILTERS.find(([v]) => v === filter)?.[1] ?? filter, clear: () => setFilter("") }] : [])]}
         noMatches={{ onClear: () => setFilter("") }}
         empty={{ title: "No offers", description: "Nothing matches this filter." }}
       />

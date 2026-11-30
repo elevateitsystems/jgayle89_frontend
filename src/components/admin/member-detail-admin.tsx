@@ -4,6 +4,11 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { ArrowLeft } from "lucide-react";
 import { AdminBusinessLink } from "./entity-links";
+import { MemberBadgesPanel } from "./member-badges-panel";
+import { birthdayNote } from "./users-table";
+import { useMemberRecords, useRegions } from "@/features/members/hooks";
+import { inGroup } from "@/features/members/search";
+import { useSession } from "@/hooks/use-session";
 import { PageHeader } from "./page-header";
 import { StatusBadge } from "./status-badge";
 import { MemberIdentityBadges } from "@/components/account/member-identity";
@@ -18,8 +23,8 @@ import { findSubscription, formatPrice, resolvePlan } from "@/features/membershi
 import { useAllPlans, useSubscriptions } from "@/features/membership/hooks";
 import { useBusinesses } from "@/hooks/use-businesses";
 import { useStore } from "@/hooks/use-store";
-import { formatDate, formatTime } from "@/lib/date";
-import { ROLE_LABEL, STAFF_PERMISSIONS, USER_TYPE_LABEL } from "@/lib/permissions";
+import { formatDate, formatTime, todayISO } from "@/lib/date";
+import { ROLE_LABEL, STAFF_PERMISSIONS, USER_TYPE_LABEL, hasPermission } from "@/lib/permissions";
 import { stateName } from "@/data/us-states";
 import { orderStore } from "@/services/marketplace-service";
 import { appointmentStore } from "@/services/member-service";
@@ -34,6 +39,10 @@ export function MemberDetailAdmin({ id }: { id: string }) {
   const appts = useStore(appointmentStore);
   const orders = useStore(orderStore);
   const { businesses } = useBusinesses();
+  const viewer = useSession();
+  const record = useMemberRecords().find((r) => r.id === id);
+  const allRegions = useRegions();
+  const regions = record ? allRegions.filter((g) => inGroup(g, record.states, record.tiers)) : [];
 
   const mine = useMemo(() => ({
     appts: appts.filter((a) => a.userId === id).sort((a, b) => b.date.localeCompare(a.date)),
@@ -60,6 +69,27 @@ export function MemberDetailAdmin({ id }: { id: string }) {
       <Link href="/admin/users" className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-olive-700 hover:underline"><ArrowLeft className="size-4" aria-hidden /> All users</Link>
       <PageHeader title={user.name} description={`${user.email} · ${user.role === "user" && user.userType ? USER_TYPE_LABEL[user.userType] : ROLE_LABEL[user.role]} · joined ${formatDate(user.createdAt)}`} actions={<StatusBadge status={user.status} />} />
       <MemberIdentityBadges user={user} className="-mt-2 mb-6" />
+      {user.role === "user" && (
+        <div className="mb-6 grid gap-6 lg:grid-cols-3">
+          {hasPermission(viewer, "members.view_dob") && (
+            <Panel title="Date of birth" subtitle="Private — authorized staff only">
+              {user.dob ? (
+                <div className="space-y-1 text-sm">
+                  <p className="font-semibold text-olive-950">{formatDate(user.dob)}</p>
+                  {birthdayNote(user.dob, todayISO()) && <p className="text-muted-foreground">{birthdayNote(user.dob, todayISO())}</p>}
+                  <p className="text-muted-foreground">{user.birthdayOptIn ? "Opted in to birthday greetings and offers." : "Has not opted in to birthday messages."}</p>
+                </div>
+              ) : <p className="text-sm text-muted-foreground">Not provided.</p>}
+            </Panel>
+          )}
+          <MemberBadgesPanel memberId={user.id} />
+          <Panel title="Regional groups" subtitle="Groups this account falls into">
+            {regions.length === 0 ? <p className="text-sm text-muted-foreground">None.</p> : (
+              <ul className="space-y-1.5 text-sm">{regions.map((g) => <li key={g.id}><Link href={`/admin/regions/${g.id}`} className="font-semibold text-olive-700 hover:underline">{g.name}</Link></li>)}</ul>
+            )}
+          </Panel>
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel title="Profile">

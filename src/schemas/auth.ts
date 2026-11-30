@@ -32,6 +32,8 @@ const profileFields = {
   firstResponder: z.boolean(),
   frCategory: z.string(),
   frOther: z.string(),
+  dob: z.string(),
+  birthdayOptIn: z.boolean(),
 };
 
 const currentMonth = () => new Date().toISOString().slice(0, 7);

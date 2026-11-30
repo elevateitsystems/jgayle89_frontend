@@ -16,8 +16,9 @@ export interface CollectionStore<T> {
 }
 
 /** Bump when seed data changes shape so stale browser copies are discarded (v3: removed the reviewer demo account). */
-// Bumped for the client's 2026-11 update (new plan features, profile fields, offers) so old browser data is re-seeded.
-const STORAGE_VERSION = "v4";
+// v5: Phase 2 review (dates of birth, regional groups, internal badges, discounts, feature visibility, resources).
+// Older browser copies are left untouched under their previous keys; the app simply re-seeds under the new ones.
+const STORAGE_VERSION = "v5";
 
 export function createCollectionStore<T>(name: string, seed: T[]): CollectionStore<T> {
   const key = `sitrep:${name}:${STORAGE_VERSION}`;

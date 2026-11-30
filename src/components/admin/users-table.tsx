@@ -1,89 +1,167 @@
 "use client";
 
-import { AdminMemberLink } from "@/components/admin/entity-links";
-import { MemberIdentityBadges } from "@/components/account/member-identity";
 import { useMemo, useState } from "react";
-import { Ban, CheckCircle2, MoreHorizontal, Search, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Ban, Cake, CheckCircle2, Download, MapPinned, MoreHorizontal, Trash2, UserRound } from "lucide-react";
 import { toast } from "sonner";
+import { AdminMemberLink } from "./entity-links";
+import { MemberFilterPanel } from "./member-filters";
 import { PageHeader } from "./page-header";
 import { StatusBadge } from "./status-badge";
-import { EmptyState } from "@/components/shared/empty-state";
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { MemberIdentityBadges } from "@/components/account/member-identity";
+import { MemberBadgeRow } from "@/components/badges/business-badge";
+import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
+import { DataTable, type Column } from "@/components/dashboard/data-table";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { NativeSelect } from "@/components/ui/native-select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useStore } from "@/hooks/use-store";
-import { formatDate } from "@/lib/date";
-import { USER_TYPE_LABEL, isAdmin } from "@/lib/permissions";
+import { useBadges } from "@/features/badges/hooks";
+import { appliesToMember } from "@/features/badges/rules";
+import { daysUntilBirthday } from "@/features/members/birthday";
+import { useMemberRecords, useRegions } from "@/features/members/hooks";
+import { EMPTY_MEMBER_FILTERS, MEMBER_CATEGORY_LABEL, filterMembers, type MemberFilters, type MemberRecord } from "@/features/members/search";
 import { useSession } from "@/hooks/use-session";
+import { useStore } from "@/hooks/use-store";
+import { formatDate, todayISO } from "@/lib/date";
+import { downloadCsv } from "@/lib/download";
+import { hasPermission, isAdmin } from "@/lib/permissions";
 import { userService, userStore } from "@/services/user-service";
-import type { AppUser } from "@/types";
+import { cn } from "@/lib/utils";
 
-/** Registered members (role "user"). Staff and admins are managed on the Staff page. */
+const statesLabel = (states: string[]) => (states.length ? states.join(", ") : "—");
+
+export function birthdayNote(dob: string, today: string) {
+  const days = daysUntilBirthday(dob, today);
+  return days === null ? "" : days === 0 ? "Birthday today" : days <= 30 ? `In ${days} day${days === 1 ? "" : "s"}` : "";
+}
+
+/** Admin → User Management: registered members (role "user") with combined search filters and saved searches. */
 export function UsersTable() {
-  const all = useStore(userStore);
+  const users = useStore(userStore);
   const session = useSession();
   const canDelete = isAdmin(session); // staff with "Manage members" can suspend/reactivate but not delete
-  const members = useMemo(() => all.filter((u) => u.role === "user"), [all]);
-  const [q, setQ] = useState("");
-  const [type, setType] = useState("");
-  const [status, setStatus] = useState("");
-  const [toDelete, setToDelete] = useState<AppUser | null>(null);
-  const [busy, setBusy] = useState(false);
+  const canViewDob = hasPermission(session, "members.view_dob");
+  const records = useMemberRecords();
+  const groups = useRegions();
+  const badges = useBadges().filter(appliesToMember);
+  const params = useSearchParams();
+  // Other admin screens deep-link here, e.g. /admin/users?region=…
+  const [filters, setFilters] = useState<MemberFilters>(() => ({
+    ...EMPTY_MEMBER_FILTERS,
+    regionId: params.get("region") ?? "",
+    badges: params.get("badge") ? [params.get("badge")!] : [],
+  }));
+  const [toDelete, setToDelete] = useState<string | null>(null);
+  const today = todayISO();
 
-  const rows = useMemo(() => {
-    const s = q.toLowerCase().trim();
-    return members
-      .filter((u) => (!type || u.userType === type) && (!status || u.status === status) && (!s || `${u.name} ${u.email}`.toLowerCase().includes(s)))
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  }, [members, q, type, status]);
+  const change = (patch: Partial<MemberFilters>) => setFilters((f) => ({ ...f, ...patch }));
+  const rows = useMemo(() => filterMembers(records, filters, { today, groups, canViewDob }), [records, filters, today, groups, canViewDob]);
+  const userOf = (id: string) => users.find((u) => u.id === id);
+  const doomed = toDelete ? userOf(toDelete) : undefined;
 
-  const counts = useMemo(
-    () => ({
-      total: members.length,
-      veteran: members.filter((u) => u.userType === "veteran").length,
-      civilian: members.filter((u) => u.userType === "civilian").length,
-      owners: members.filter((u) => u.userType === "business_owner").length,
-      suspended: members.filter((u) => u.status === "suspended").length,
-    }),
-    [members],
-  );
+  const counts = {
+    total: records.length,
+    veteran: records.filter((u) => u.category === "veteran").length,
+    civilian: records.filter((u) => u.category === "civilian").length,
+    owners: records.filter((u) => u.category === "business_owner").length,
+    suspended: records.filter((u) => u.status === "suspended").length,
+  };
 
-  async function toggleStatus(u: AppUser) {
-    const next = u.status === "active" ? "suspended" : "active";
+  async function toggleStatus(r: MemberRecord) {
+    const next = r.status === "active" ? "suspended" : "active";
     try {
-      await userService.setStatus(u.id, next);
-      toast.success(next === "suspended" ? `${u.name} was suspended` : `${u.name} was reactivated`);
+      await userService.setStatus(r.id, next);
+      toast.success(next === "suspended" ? `${r.name} was suspended` : `${r.name} was reactivated`);
     } catch (e) {
       toast.error("Couldn't update the user", { description: e instanceof Error ? e.message : undefined });
     }
   }
 
-  async function confirmDelete() {
-    if (!toDelete) return;
-    setBusy(true);
-    try {
-      await userService.removeUser(toDelete.id);
-      toast.success(`Deleted ${toDelete.name}`);
-      setToDelete(null);
-    } catch (e) {
-      toast.error("Couldn't delete the user", { description: e instanceof Error ? e.message : undefined });
-    } finally {
-      setBusy(false);
-    }
+  function exportCsv() {
+    downloadCsv("members.csv", [
+      ["name", "email", "category", "tiers", "states", "registered", "status", ...(canViewDob ? ["date_of_birth", "birthday_messages"] : [])],
+      ...rows.map((r) => [r.name, r.email, MEMBER_CATEGORY_LABEL[r.category], r.tiers.join(" / "), r.states.join(" "), r.joined, r.status, ...(canViewDob ? [r.dob ?? "", r.birthdayOptIn ? "opted in" : "no"] : [])]),
+    ]);
+    toast.success(`Exported ${rows.length} member${rows.length === 1 ? "" : "s"}`);
   }
 
-  const hasFilters = !!(q || type || status);
+  const columns: Column<MemberRecord>[] = [
+    {
+      id: "user", header: "User", sort: (r) => r.name,
+      cell: (r) => (
+        <span className="block sm:max-w-xs">
+          <span className="block truncate"><AdminMemberLink userId={r.id} name={r.name} /></span>
+          <span className="block truncate text-xs text-muted-foreground">{r.email}</span>
+          <span className="mt-0.5 hidden text-xs text-muted-foreground @xl:block @min-[44rem]:hidden">{MEMBER_CATEGORY_LABEL[r.category]} · {r.tiers.join(" / ")} · {statesLabel(r.states)}</span>
+          <MemberBadgeRow memberId={r.id} className="mt-1" />
+        </span>
+      ),
+    },
+    {
+      id: "category", header: "Category", hideBelow: "md", sort: (r) => r.category,
+      cell: (r) => {
+        const u = userOf(r.id);
+        return (
+          <span className="block">
+            {MEMBER_CATEGORY_LABEL[r.category]}
+            {u?.branch && <span className="block text-xs text-muted-foreground">{u.branch}</span>}
+            {u && <MemberIdentityBadges user={u} className="mt-1" />}
+          </span>
+        );
+      },
+    },
+    { id: "tier", header: "Tier", hideBelow: "md", sort: (r) => r.tiers[0], cell: (r) => r.tiers.join(" / ") },
+    { id: "state", header: "State", hideBelow: "lg", sort: (r) => statesLabel(r.states), cell: (r) => statesLabel(r.states) },
+    ...(canViewDob
+      ? [{
+          id: "dob", header: "Date of birth", hideBelow: "lg" as const, sort: (r: MemberRecord) => r.dob ?? "",
+          cell: (r: MemberRecord) =>
+            r.dob ? (
+              <span className="block whitespace-nowrap">
+                {formatDate(r.dob)}
+                {(birthdayNote(r.dob, today) || r.birthdayOptIn) && (
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground"><Cake className="size-3" aria-hidden /> {[birthdayNote(r.dob, today), r.birthdayOptIn ? "opted in" : ""].filter(Boolean).join(" · ")}</span>
+                )}
+              </span>
+            ) : <span className="text-muted-foreground">—</span>,
+        }]
+      : []),
+    { id: "joined", header: "Registered", hideBelow: "sm", sort: (r) => r.joined, cell: (r) => <span className="whitespace-nowrap text-muted-foreground">{formatDate(r.joined)}</span> },
+    { id: "status", header: "Status", sort: (r) => r.status, cell: (r) => <StatusBadge status={r.status as "active" | "suspended"} /> },
+    {
+      id: "act", header: "Actions", srOnlyHeader: true,
+      cell: (r) => (
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Actions for ${r.name}`} />}><MoreHorizontal /></DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem render={<Link href={`/admin/users/${r.id}`} />}><UserRound /> Open member</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => toggleStatus(r)}>
+              {r.status === "active" ? <Ban /> : <CheckCircle2 />}
+              {r.status === "active" ? "Suspend" : "Reactivate"}
+            </DropdownMenuItem>
+            {canDelete && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem variant="destructive" onClick={() => setToDelete(r.id)}><Trash2 /> Delete</DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ),
+    },
+  ];
 
   return (
     <>
       <PageHeader
         title="Users"
-        description={canDelete ? "Registered community members. Veteran / Military, Civilian and Business Owner are account types." : "Registered community members. You can suspend or reactivate accounts; only administrators can delete them."}
+        description={canDelete ? "Registered community members. Combine filters to find exactly who you need." : "Registered community members. You can suspend or reactivate accounts; only administrators can delete them."}
+        actions={
+          <>
+            <Link href="/admin/regions" className={cn(buttonVariants({ variant: "outline" }))}><MapPinned /> Regional groups</Link>
+            <Button variant="outline" onClick={exportCsv} disabled={rows.length === 0}><Download /> Export CSV</Button>
+          </>
+        }
       />
 
       <dl className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -101,113 +179,38 @@ export function UsersTable() {
         ))}
       </dl>
 
-      <div className="rounded-lg border bg-card shadow-card">
-        <div className="grid gap-3 border-b p-4 sm:grid-cols-[1fr_180px_160px]">
-          <label className="relative flex items-center">
-            <span className="sr-only">Search users</span>
-            <Search className="pointer-events-none absolute left-3 size-4 text-olive-600" aria-hidden />
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search by name or email"
-              className="h-10 w-full rounded-md border border-input bg-white pl-10 pr-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
-            />
-          </label>
-          <NativeSelect aria-label="Filter by account type" value={type} onChange={(e) => setType(e.target.value)}>
-            <option value="">All account types</option>
-            <option value="veteran">Veteran / Military</option>
-            <option value="civilian">Civilian</option>
-            <option value="business_owner">Business Owner</option>
-          </NativeSelect>
-          <NativeSelect aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">All statuses</option>
-            <option value="active">Active</option>
-            <option value="suspended">Suspended</option>
-          </NativeSelect>
-        </div>
+      <MemberFilterPanel filters={filters} onChange={change} onReplace={setFilters} groups={groups} badges={badges} canViewDob={canViewDob} />
 
-        {rows.length === 0 ? (
-          <div className="p-6">
-            <EmptyState
-              title="No users found"
-              description={hasFilters ? "No users match these filters." : "Nobody has registered yet."}
-              actionLabel={hasFilters ? "Clear filters" : undefined}
-              onAction={hasFilters ? () => { setQ(""); setType(""); setStatus(""); } : undefined}
-            />
-          </div>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="pl-4">User</TableHead>
-                <TableHead className="hidden sm:table-cell">Account type</TableHead>
-                <TableHead className="hidden md:table-cell">Joined</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="w-14 pr-4 text-right"><span className="sr-only">Actions</span></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((u) => (
-                <TableRow key={u.id}>
-                  <TableCell className="pl-4">
-                    <span className="block max-w-[14rem] truncate sm:max-w-xs"><AdminMemberLink userId={u.id} name={u.name} /></span>
-                    <span className="block max-w-[14rem] truncate text-xs text-muted-foreground sm:max-w-xs">{u.email}</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">
-                      {u.userType ? USER_TYPE_LABEL[u.userType] : "—"}
-                    </span>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    {u.userType ? USER_TYPE_LABEL[u.userType] : "—"}
-                    {u.branch && <span className="block text-xs text-muted-foreground">{u.branch}</span>}
-                    <MemberIdentityBadges user={u} className="mt-1" />
-                  </TableCell>
-                  <TableCell className="hidden text-muted-foreground md:table-cell">{formatDate(u.createdAt)}</TableCell>
-                  <TableCell><StatusBadge status={u.status} /></TableCell>
-                  <TableCell className="pr-4 text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Actions for ${u.name}`} />}>
-                        <MoreHorizontal />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-48">
-                        <DropdownMenuItem onClick={() => toggleStatus(u)}>
-                          {u.status === "active" ? <Ban /> : <CheckCircle2 />}
-                          {u.status === "active" ? "Suspend" : "Reactivate"}
-                        </DropdownMenuItem>
-                        {canDelete && (
-                          <>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem variant="destructive" onClick={() => setToDelete(u)}>
-                              <Trash2 /> Delete
-                            </DropdownMenuItem>
-                          </>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </div>
+      <p className="mb-3 text-sm text-muted-foreground" aria-live="polite" data-testid="member-count">
+        <span className="font-semibold text-foreground">{rows.length}</span> of {records.length} members match
+      </p>
 
-      <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this user?</AlertDialogTitle>
-            <AlertDialogDescription>
-              <strong>{toDelete?.name}</strong> ({toDelete?.email}) will be removed. In this demo you can restore them with “Reset demo data”.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} disabled={busy} className="bg-destructive text-white hover:bg-destructive/90">
-              {busy ? "Deleting…" : "Delete user"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DataTable
+        rows={rows}
+        columns={columns}
+        rowKey={(r) => r.id}
+        label="Members"
+        pageSize={10}
+        defaultSort={{ id: "joined", dir: "desc" }}
+        empty={{
+          title: "No members match",
+          description: records.length ? "Remove a filter to widen the search." : "Nobody has registered yet.",
+          actionLabel: records.length ? "Clear all filters" : undefined,
+          onAction: () => setFilters(EMPTY_MEMBER_FILTERS),
+        }}
+      />
+
+      <ConfirmDialog
+        open={!!toDelete}
+        onOpenChange={(o) => !o && setToDelete(null)}
+        destructive
+        title="Delete this user?"
+        description={<><strong>{doomed?.name}</strong> ({doomed?.email}) will be removed. In this demo you can restore them with “Reset demo data”.</>}
+        confirmLabel="Delete user"
+        busyLabel="Deleting…"
+        successMessage="User deleted"
+        onConfirm={async () => { if (toDelete) await userService.removeUser(toDelete); }}
+      />
     </>
   );
 }

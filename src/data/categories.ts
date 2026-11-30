@@ -88,7 +88,7 @@ const SUBS: Record<string, string[]> = {
   "outdoors-recreation": ["Guided Trips", "Outdoor Gear"],
   "creative-media": ["Photography & Video"],
   "personal-services": ["Barbers & Salons", "Dental & Health Care"],
-  "community-resources": ["Legal Aid", "Financial Counseling", "Veteran Support"],
+  "community-resources": ["Legal Aid", "Financial Counseling", "Veteran Support", "Nonprofit Organizations", "Food Banks & Pantries"],
 };
 
 export const subId = (name: string) => `sub-${name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;

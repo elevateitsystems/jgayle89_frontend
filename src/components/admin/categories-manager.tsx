@@ -81,8 +81,8 @@ export function CategoriesManager() {
           You can {canPrimary ? "manage primary categories" : canSub ? "manage subcategories" : "view the structure"} only. An administrator can grant {canPrimary ? "subcategory" : "category"} permissions in Staff Management.
         </p>
       )}
-      <div className="grid gap-6 xl:grid-cols-3">
-        <ul className="divide-y divide-sand-200 overflow-hidden rounded-lg border bg-card shadow-card xl:col-span-2" aria-label="Category tree">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <ul className="@container divide-y divide-sand-200 overflow-hidden rounded-lg border bg-card shadow-card xl:col-span-2" aria-label="Category tree">
           {primaries.map((c, i) => {
             const subs = subcategoriesOf(allCategories, c.id);
             return (
@@ -90,11 +90,11 @@ export function CategoriesManager() {
                 <Row c={c} depth={0} index={i} count={primaries.length} canEdit={canPrimary} canSub={canSub} allCategories={allCategories} usage={usage} run={run} onEdit={setTarget} onDelete={setToDelete} expanded={!!open[c.id]} onToggle={() => setOpen((o) => ({ ...o, [c.id]: !o[c.id] }))} />
                 {open[c.id] && (
                   <ul className="divide-y divide-sand-200 border-t border-sand-200" aria-label={`${c.name} subcategories`}>
-                    {subs.length === 0 && <li className="bg-sand-50 px-12 py-3 text-sm text-muted-foreground">No subcategories yet.</li>}
+                    {subs.length === 0 && <li className="bg-sand-50 px-6 py-3 text-sm text-muted-foreground @xl:px-12">No subcategories yet.</li>}
                     {subs.map((s, j) => <li key={s.id}><Row c={s} depth={1} index={j} count={subs.length} canEdit={canSub} canSub={canSub} allCategories={allCategories} usage={usage} run={run} onEdit={setTarget} onDelete={setToDelete} expanded={false} onToggle={() => undefined} /></li>)}
                     {canSub && (
-                      <li className="bg-sand-50 px-6 py-2 sm:px-12">
-                        <Button variant="ghost" size="sm" onClick={() => setTarget({ mode: "new-sub", parentId: c.id })}><Plus /> Add subcategory to {c.name}</Button>
+                      <li className="bg-sand-50 px-3 py-2 @xl:px-12">
+                        <Button variant="ghost" size="sm" className="h-auto min-h-9 max-w-full justify-start py-1.5 text-left whitespace-normal" onClick={() => setTarget({ mode: "new-sub", parentId: c.id })}><Plus /> Add subcategory to {c.name}</Button>
                       </li>
                     )}
                   </ul>
@@ -155,7 +155,7 @@ function CategorySheet({ target, onClose, primaries }: { target: Target | null; 
   const title = target?.mode === "edit" ? `Edit ${isSub ? "subcategory" : "category"}` : isSub ? "Add subcategory" : "Add category";
   return (
     <Sheet open={!!target} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 sm:max-w-md">
+      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 data-[side=right]:w-full sm:max-w-md">
         <SheetHeader className="border-b border-sand-200 p-5">
           <SheetTitle>{title}</SheetTitle>
           <SheetDescription>Names must be unique{isSub ? " within the parent category" : ""}. Changes appear in the directory filters right away.</SheetDescription>
@@ -210,34 +210,37 @@ function Row({ c, depth, index, count, canEdit, canSub, allCategories, usage, ex
 const user = useSession();
   const subs = depth === 0 ? subcategoriesOf(allCategories, c.id) : [];
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5", depth === 1 && "bg-sand-50 pl-6 sm:pl-12")}>
-      <span className="flex items-center">
+    // Narrow lists stack the row: name and menu on top, reorder buttons and switches below.
+    <div className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-3 py-2.5 @xl:grid-cols-[auto_minmax(0,1fr)_auto_auto]", depth === 1 && "bg-sand-50 pl-6 @xl:pl-12")}>
+      <span className="col-start-1 row-start-2 flex items-center @xl:row-start-1">
         <Button variant="ghost" size="icon-sm" disabled={!canEdit || index === 0} onClick={() => user && run(() => categoryService.move(c.id, "up", user))} aria-label={`Move ${c.name} up`}><ArrowUp /></Button>
         <Button variant="ghost" size="icon-sm" disabled={!canEdit || index === count - 1} onClick={() => user && run(() => categoryService.move(c.id, "down", user))} aria-label={`Move ${c.name} down`}><ArrowDown /></Button>
       </span>
-      <span className="flex min-w-0 flex-1 items-center gap-2">
+      <span className="col-span-2 col-start-1 row-start-1 flex min-w-0 items-center gap-2 @xl:col-span-1 @xl:col-start-2">
         {depth === 0 && (
-          <button type="button" onClick={onToggle} aria-expanded={expanded} aria-label={`${expanded ? "Collapse" : "Expand"} ${c.name}`} className="rounded p-1 text-olive-700 hover:bg-olive-100">
+          <button type="button" onClick={onToggle} aria-expanded={expanded} aria-label={`${expanded ? "Collapse" : "Expand"} ${c.name}`} className="shrink-0 rounded p-1 text-olive-700 hover:bg-olive-100">
             {expanded ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
           </button>
         )}
         {depth === 0 && <CategoryIcon name={c.icon} className="size-4 shrink-0 text-olive-600" />}
         <span className="min-w-0">
-          <span className={cn("block truncate font-semibold", c.active === false ? "text-muted-foreground line-through" : "text-olive-950")}>{c.name}</span>
+          <span className={cn("block font-semibold break-words", c.active === false ? "text-muted-foreground line-through" : "text-olive-950")}>{c.name}</span>
           <span className="block text-xs text-muted-foreground">{usage.get(c.id) ?? 0} {(usage.get(c.id) ?? 0) === 1 ? "listing" : "listings"}{depth === 0 ? ` · ${subs.length} ${subs.length === 1 ? "subcategory" : "subcategories"}` : ""}</span>
         </span>
         {c.active === false && <StatusPill tone="neutral">Inactive</StatusPill>}
       </span>
-      <label className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Switch size="sm" checked={c.active !== false} disabled={!canEdit} onCheckedChange={(v) => user && run(() => categoryService.setActive(c.id, v, user), v ? `${c.name} activated` : `${c.name} deactivated — its listings are kept`)} aria-label={`${c.name} active`} />
-        Active
-      </label>
-      <label className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Switch size="sm" checked={c.showInFilters !== false} disabled={!canEdit} onCheckedChange={(v) => user && run(() => categoryService.setShowInFilters(c.id, v, user), v ? "Shown in search filters" : "Hidden from search filters")} aria-label={`${c.name} shown in search filters`} />
-        In filters
-      </label>
+      <span className="col-span-2 col-start-2 row-start-2 flex min-h-9 flex-wrap items-center justify-end gap-x-4 gap-y-2 @xl:col-span-1 @xl:col-start-3 @xl:row-start-1">
+        <label className="flex items-center gap-2 text-xs whitespace-nowrap text-muted-foreground">
+          <Switch size="sm" checked={c.active !== false} disabled={!canEdit} onCheckedChange={(v) => user && run(() => categoryService.setActive(c.id, v, user), v ? `${c.name} activated` : `${c.name} deactivated — its listings are kept`)} aria-label={`${c.name} active`} />
+          Active
+        </label>
+        <label className="flex items-center gap-2 text-xs whitespace-nowrap text-muted-foreground">
+          <Switch size="sm" checked={c.showInFilters !== false} disabled={!canEdit} onCheckedChange={(v) => user && run(() => categoryService.setShowInFilters(c.id, v, user), v ? "Shown in search filters" : "Hidden from search filters")} aria-label={`${c.name} shown in search filters`} />
+          In filters
+        </label>
+      </span>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Actions for ${c.name}`} />}><MoreHorizontal /></DropdownMenuTrigger>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" className="col-start-3 row-start-1 @xl:col-start-4" aria-label={`Actions for ${c.name}`} />}><MoreHorizontal /></DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
           <DropdownMenuItem disabled={!canEdit} onClick={() => onEdit({ mode: "edit", category: c })}><Pencil /> {depth === 1 ? "Edit or move" : "Edit"}</DropdownMenuItem>
           {depth === 0 && <DropdownMenuItem disabled={!canSub} onClick={() => { if (!expanded) onToggle(); onEdit({ mode: "new-sub", parentId: c.id }); }}><Plus /> Add subcategory</DropdownMenuItem>}

@@ -1,5 +1,7 @@
 "use client";
 
+import { ActiveFilters } from "@/components/shared/active-filters";
+import { CollapsibleFilters } from "@/components/shared/collapsible-filters";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { EventCard, EventCardSkeleton } from "./event-card";
@@ -48,6 +50,7 @@ export function EventsClient() {
       </section>
 
       <div className="container-page py-8 sm:py-12">
+        <CollapsibleFilters count={category ? 1 : 0}>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
           {["", ...eventCategories].map((c) => (
             <button
@@ -64,7 +67,16 @@ export function EventsClient() {
             </button>
           ))}
         </div>
+        </CollapsibleFilters>
 
+        <ActiveFilters
+          className="mt-4"
+          chips={[
+            ...(q ? [{ key: "q", label: `Search: ${q}`, clear: () => setQ("") }] : []),
+            ...(category ? [{ key: "category", label: category, clear: () => setCategory("") }] : []),
+          ]}
+          onClearAll={reset}
+        />
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {loading ? "Loading events…" : `${results.length} upcoming ${results.length === 1 ? "event" : "events"}`}

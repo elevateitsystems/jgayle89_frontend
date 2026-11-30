@@ -72,17 +72,18 @@ export function VerificationQueue() {
             <option value="rejected">Rejected</option>
           </NativeSelect>
         }
+        activeFilters={[...(status ? [{ key: "status", label: `Status: ${status.replace(/_/g, " ")}`, clear: () => setStatus("") }] : [])]}
         noMatches={{ onClear: () => setStatus("") }}
         empty={{ title: "No badge requests", description: "Requests from business owners will appear here." }}
       />
 
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpenId(null)}>
-        <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 sm:max-w-xl">
+        <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 data-[side=right]:w-full sm:max-w-xl">
           {open && (
             <>
               <SheetHeader className="border-b border-sand-200 p-5">
-                <SheetTitle>{open.businessName}</SheetTitle>
-                <SheetDescription>{openBadge?.name} · requested {formatDate(open.createdAt)} by {open.requesterName}</SheetDescription>
+                <SheetTitle><AdminBusinessLink businessId={open.businessId} name={open.businessName} /></SheetTitle>
+                <SheetDescription>{openBadge?.name} · requested {formatDate(open.createdAt)} by <AdminMemberLink userId={open.requesterId} name={open.requesterName} /></SheetDescription>
               </SheetHeader>
               <div className="flex-1 space-y-6 overflow-y-auto p-5">
                 <div className="flex items-center justify-between gap-2">{openBadge && <BadgePill badge={openBadge} size="md" />}<BadgeRequestPill status={open.status} /></div>

@@ -73,7 +73,7 @@ export function BusinessDetailOwner({ id }: { id: string }) {
       </header>
 
       <Tabs defaultValue="overview">
-        <TabsList className="mb-4 h-auto flex-wrap justify-start gap-1 p-1">
+        <TabsList className="mb-4 !h-auto max-w-full flex-wrap justify-start gap-1 p-1">
           <TabsTrigger value="overview" className="h-9 px-3">Overview</TabsTrigger>
           <TabsTrigger value="analytics" className="h-9 px-3">Analytics</TabsTrigger>
           <TabsTrigger value="badges" className="h-9 px-3">Badges</TabsTrigger>

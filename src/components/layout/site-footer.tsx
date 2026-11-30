@@ -6,15 +6,17 @@ import { Logo } from "@/components/brand/logo";
 import { useCategories } from "@/hooks/use-categories";
 import { useSession } from "@/hooks/use-session";
 import { useRegistrationOpen } from "@/hooks/use-settings";
+import { useFeatureLinks, type NavEntry } from "@/hooks/use-features";
 import { isBackOffice } from "@/lib/permissions";
 import { siteConfig } from "@/config/site";
 
-const explore = [
+const explore: NavEntry[] = [
   { label: "Business directory", href: "/directory" },
-  { label: "Upcoming events", href: "/events" },
+  { label: "Upcoming events", href: "/events", feature: "events" },
   { label: "About the mission", href: "/#mission" },
-  { label: "Benefits Directory", href: "/benefits" },
-  { label: "Freebies & Discounts", href: "/freebies" },
+  { label: "Benefits Directory", href: "/benefits", feature: "benefits" },
+  { label: "Freebies & Discounts", href: "/freebies", feature: "freebies" },
+  { label: "Resources", href: "/resources", feature: "resources" },
   { label: "Join the community", href: "/register" },
 ];
 
@@ -27,7 +29,8 @@ export function SiteFooter() {
   const { categories } = useCategories();
   const session = useSession();
   const registrationOpen = useRegistrationOpen();
-  const exploreLinks = registrationOpen ? explore : explore.filter((l) => l.href !== "/register");
+  const featureLinks = useFeatureLinks(explore);
+  const exploreLinks = registrationOpen ? featureLinks : featureLinks.filter((l) => l.href !== "/register");
   const account = session
     ? [{ label: "My profile", href: "/account" }, ...(isBackOffice(session) ? [{ label: "Dashboard", href: "/admin" }] : [])]
     : guestAccount.filter((l) => registrationOpen || l.href !== "/register");

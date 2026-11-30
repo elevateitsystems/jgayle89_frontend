@@ -49,6 +49,8 @@ export const zipCentroids: Record<string, { lat: number; lng: number; label: str
   "76541": { lat: 31.1171, lng: -97.7278, label: "Killeen, TX" },
   "33611": { lat: 27.8906, lng: -82.5065, label: "Tampa, FL" },
   "33602": { lat: 27.9506, lng: -82.4572, label: "Tampa, FL" },
+  "33401": { lat: 26.7153, lng: -80.0534, label: "West Palm Beach, FL" },
+  "33405": { lat: 26.6812, lng: -80.057, label: "West Palm Beach, FL" },
   "23510": { lat: 36.8508, lng: -76.2859, label: "Norfolk, VA" },
   "23511": { lat: 36.9370, lng: -76.3001, label: "Norfolk, VA" },
   "23451": { lat: 36.8529, lng: -75.978, label: "Virginia Beach, VA" },

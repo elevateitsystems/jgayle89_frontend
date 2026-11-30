@@ -14,6 +14,7 @@ import { Panel } from "@/components/dashboard/panel";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdProducts } from "@/features/advertising/hooks";
+import { useBilling } from "@/features/subscriptions/hooks";
 import { annualSavingsPercent, formatPrice, freePlan, isLapsed, plansFor, planChange, priceFor } from "@/features/membership/access";
 import { useAllPlans, useInvoices, useResolvedPlan, useSubscriptionFor } from "@/features/membership/hooks";
 import { useSimulatedLoading } from "@/hooks/use-store";
@@ -56,6 +57,7 @@ export function MembershipManager(props: ManageProps | PublicProps) {
 
   const subjectId = props.mode === "manage" ? props.subjectId : undefined;
   const sub = useSubscriptionFor(audience, subjectId);
+  const billingFor = useBilling();
   const current = useResolvedPlan(audience, subjectId);
   const invoices = useInvoices();
 
@@ -137,6 +139,7 @@ export function MembershipManager(props: ManageProps | PublicProps) {
         <SubscriptionSummary
           plan={current}
           subscription={sub}
+          billing={billingFor(sub)}
           scheduledPlan={scheduledPlan}
           subjectLabel={props.subjectLabel}
           busy={busy}
@@ -183,7 +186,7 @@ export function MembershipManager(props: ManageProps | PublicProps) {
       </section>
 
       {props.mode === "manage" && (
-        <Panel title="Billing history" subtitle="Membership charges only. Advertising purchases are listed under Payment History.">
+        <Panel title="Payment history" subtitle="Membership charges, receipts and invoices. Advertising purchases are listed under Payment History.">
           <BillingHistory invoices={myInvoices.filter((i) => i.kind === "membership")} />
         </Panel>
       )}

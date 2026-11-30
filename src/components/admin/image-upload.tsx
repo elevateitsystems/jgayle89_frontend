@@ -76,7 +76,7 @@ export function ImageUpload({ value, onChange, label, id, aspect = "wide", error
         {value ? (
           <>
             <Image src={value} alt={`${label} preview`} fill sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" />
-            <div className="absolute inset-x-0 bottom-0 flex gap-2 bg-gradient-to-t from-olive-950/80 to-transparent p-3">
+            <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-2 bg-gradient-to-t from-olive-950/80 to-transparent p-3">
               <Button type="button" size="sm" variant="light" onClick={() => inputRef.current?.click()}>
                 Replace
               </Button>

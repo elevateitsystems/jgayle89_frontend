@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminBusinessLink } from "@/components/admin/entity-links";
 import { CheckCircle2, CircleDot, CalendarCheck, MessageSquareWarning, XCircle } from "lucide-react";
 import { CampaignPreview } from "./campaign-preview";
 import { CampaignStatusPill } from "@/components/dashboard/status-pill";
@@ -37,7 +38,7 @@ export function CampaignDetail({ campaign: c, product }: { campaign: AdCampaign;
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{product.name} · {c.businessName}</p>
+        <p className="text-sm text-muted-foreground">{product.name} · <AdminBusinessLink businessId={c.businessId} name={c.businessName} /></p>
         <CampaignStatusPill status={status} />
       </div>
 

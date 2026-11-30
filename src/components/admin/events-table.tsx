@@ -3,12 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Eye, EyeOff, ExternalLink, MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Eye, EyeOff, ExternalLink, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { EventFormSheet } from "./event-form-sheet";
 import { PageHeader } from "./page-header";
 import { StatusBadge } from "./status-badge";
+import { ActiveFilters } from "@/components/shared/active-filters";
+import { CollapsibleFilters } from "@/components/shared/collapsible-filters";
 import { EmptyState } from "@/components/shared/empty-state";
+import { SearchInput } from "@/components/shared/search-input";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -88,23 +91,18 @@ export function EventsTable() {
       />
 
       <div className="rounded-lg border bg-card shadow-card">
-        <div className="grid gap-3 border-b p-4 sm:grid-cols-[1fr_200px]">
-          <label className="relative flex items-center">
-            <span className="sr-only">Search events</span>
-            <Search className="pointer-events-none absolute left-3 size-4 text-olive-600" aria-hidden />
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search by title, city or organizer"
-              className="h-10 w-full rounded-md border border-input bg-white pl-10 pr-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
-            />
-          </label>
-          <NativeSelect aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">All statuses</option>
-            <option value="published">Published</option>
-            <option value="draft">Draft</option>
-          </NativeSelect>
+        <div className="space-y-3 border-b p-4">
+          <CollapsibleFilters count={[q, status].filter(Boolean).length} lead={<SearchInput value={q} onChange={setQ} label="Search events" placeholder="Search by title, city or organizer" />}>
+            <NativeSelect aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)} className="sm:w-52">
+              <option value="">All statuses</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+            </NativeSelect>
+          </CollapsibleFilters>
+          <ActiveFilters
+            chips={[...(q ? [{ key: "q", label: `Search: ${q}`, clear: () => setQ("") }] : []), ...(status ? [{ key: "status", label: `Status: ${status}`, clear: () => setStatus("") }] : [])]}
+            onClearAll={() => { setQ(""); setStatus(""); }}
+          />
         </div>
 
         {loading ? (
@@ -128,7 +126,7 @@ export function EventsTable() {
               <TableRow>
                 <TableHead className="pl-4">Event</TableHead>
                 <TableHead className="hidden sm:table-cell">Date</TableHead>
-                <TableHead className="hidden lg:table-cell">Location</TableHead>
+                <TableHead className="hidden xl:table-cell">Location</TableHead>
                 <TableHead className="hidden md:table-cell">Registered</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="w-14 pr-4 text-right"><span className="sr-only">Actions</span></TableHead>
@@ -139,25 +137,25 @@ export function EventsTable() {
                 <TableRow key={e.id}>
                   <TableCell className="pl-4">
                     <button type="button" onClick={() => openEdit(e)} className="flex min-w-0 items-center gap-3 text-left">
-                      <span className="relative size-11 shrink-0 overflow-hidden rounded-md bg-sand-200">
+                      <span className="relative size-11 shrink-0 overflow-hidden rounded-md bg-sand-200 max-[399px]:hidden">
                         <Image src={e.image} alt="" fill sizes="44px" className="object-cover" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block max-w-[13rem] truncate font-semibold text-olive-950 hover:underline sm:max-w-xs">{e.title}</span>
+                        <span className="block max-w-[6.25rem] truncate font-semibold text-olive-950 hover:underline min-[400px]:max-w-[10rem] sm:max-w-xs">{e.title}</span>
                         <span className="block text-xs text-muted-foreground sm:hidden">{formatDate(e.date)}</span>
-                        <span className="hidden text-xs text-muted-foreground sm:block">{e.category}</span>
+                        <span className="hidden max-w-xs truncate text-xs text-muted-foreground sm:block">{e.category}</span>
                       </span>
                     </button>
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell">
+                  <TableCell className="hidden sm:table-cell whitespace-normal">
                     <span className="block">{formatDate(e.date)}</span>
                     <span className="text-xs text-muted-foreground">
                       {formatTime(e.startTime)}
                       {!isUpcoming(e.date) && " · past"}
                     </span>
                   </TableCell>
-                  <TableCell className="hidden text-muted-foreground lg:table-cell">{e.city}, {e.state}</TableCell>
-                  <TableCell className="hidden tabular-nums md:table-cell">{e.registered} / {e.capacity}</TableCell>
+                  <TableCell className="hidden text-muted-foreground xl:table-cell whitespace-normal">{e.city}, {e.state}</TableCell>
+                  <TableCell className="hidden tabular-nums md:table-cell whitespace-normal">{e.registered} / {e.capacity}</TableCell>
                   <TableCell><StatusBadge status={e.status} /></TableCell>
                   <TableCell className="pr-4 text-right">
                     <DropdownMenu>

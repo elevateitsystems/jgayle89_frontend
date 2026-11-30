@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { BADGE_ICONS, BADGE_TONES } from "./business-badge";
+import { BADGE_TONES, BadgeIcon, badgeDirectoryHref } from "./business-badge";
 import { PageHeader } from "@/components/admin/page-header";
 import { BadgeRequestPill, StatusPill } from "@/components/dashboard/status-pill";
 import { BusinessPicker, NoBusinesses, useSelectedBusiness } from "@/components/business/business-picker";
@@ -12,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Textarea } from "@/components/ui/textarea";
-import { badgeState, type BadgeState } from "@/features/badges/rules";
+import { appliesToBusiness, badgeState, type BadgeState } from "@/features/badges/rules";
 import { useBadgeAssignments, useBadgeRequests, useBadges } from "@/features/badges/hooks";
 import { useOwnedBusinesses } from "@/features/business/hooks";
 import { useSession } from "@/hooks/use-session";
@@ -42,7 +43,7 @@ export function OwnerBadgesPage() {
 const STATE_LABEL: Record<BadgeState, string> = { active: "Verified", pending: "Pending review", rejected: "Rejected", revoked: "Revoked", none: "Not requested" };
 
 export function OwnerBadgesPanel({ business }: { business: Business }) {
-  const badges = useBadges().filter((b) => b.active).sort((a, b) => a.sortOrder - b.sortOrder);
+  const badges = useBadges().filter((b) => b.active && b.visibility === "public" && appliesToBusiness(b)).sort((a, b) => a.sortOrder - b.sortOrder);
   const assignments = useBadgeAssignments();
   const requests = useBadgeRequests();
   const [requesting, setRequesting] = useState<BusinessBadge | null>(null);
@@ -55,14 +56,13 @@ export function OwnerBadgesPanel({ business }: { business: Business }) {
           const assignment = assignments.find((a) => a.businessId === business.id && a.badgeId === b.id && a.status === "active");
           const latest = requests.filter((r) => r.businessId === business.id && r.badgeId === b.id).sort((x, y) => y.createdAt.localeCompare(x.createdAt))[0];
           const revoked = assignments.find((a) => a.businessId === business.id && a.badgeId === b.id && a.status === "revoked");
-          const Icon = BADGE_ICONS[b.icon];
           return (
             <li key={b.id} className="flex flex-col rounded-lg border bg-card p-5 shadow-card">
               <div className="flex items-start justify-between gap-3">
-                <span className={cn("flex size-11 items-center justify-center rounded-full ring-1 ring-inset", BADGE_TONES[b.tone])}><Icon className="size-5" aria-hidden /></span>
+                <span className={cn("flex size-11 items-center justify-center rounded-full ring-1 ring-inset", BADGE_TONES[b.tone])}><BadgeIcon badge={b} className="size-5" /></span>
                 {state === "pending" && latest ? <BadgeRequestPill status="pending" /> : <StatusPill tone={state === "active" ? "good" : state === "rejected" || state === "revoked" ? "bad" : "neutral"}>{STATE_LABEL[state]}</StatusPill>}
               </div>
-              <h3 className="mt-3 font-sans text-base font-semibold text-olive-950">{b.name}</h3>
+              <h3 className="mt-3 font-sans text-base font-semibold text-olive-950"><Link href={badgeDirectoryHref(b.id)} className="hover:text-olive-700 hover:underline">{b.name}</Link></h3>
               <p className="mt-1 text-sm text-muted-foreground">{b.description}</p>
               <p className="mt-2 text-xs text-muted-foreground"><span className="font-medium text-olive-900">What staff check:</span> {b.criteria}</p>
 

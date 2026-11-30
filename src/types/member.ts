@@ -47,4 +47,14 @@ export interface CommunityResource {
   audience: "veteran" | "civilian" | "all";
   /** If set, the resource needs this plan feature (see lib/mock-data/membership). */
   requiresFeature?: string;
+  /** National/federal programs (default) or resources specific to certain states. */
+  scope?: "federal" | "state";
+  /** USPS codes, for `scope: "state"`. */
+  states?: string[];
+  /** Optional media. Images are data URLs or /public paths in the demo. */
+  image?: string;
+  gallery?: string[];
+  videos?: { id: string; title: string; url: string }[];
+  /** Hidden resources are kept but not shown publicly. */
+  hidden?: boolean;
 }

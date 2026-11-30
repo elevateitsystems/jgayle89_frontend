@@ -13,6 +13,11 @@ import { planService, subscriptionService } from "@/services/membership-service"
 import { settingsService } from "@/services/settings-service";
 import { userService } from "@/services/user-service";
 import { sponsorshipService } from "@/services/sponsorship-service";
+import { discountService } from "@/services/discount-service";
+import { resourceService } from "@/services/resource-service";
+import { featureService } from "@/services/feature-service";
+import { regionService } from "@/services/region-service";
+import { roleService } from "@/services/staff-service";
 
 /**
  * DEMO ONLY: restores every browser-stored collection to its seed data. The signed-in session is kept
@@ -39,4 +44,9 @@ export function resetAllDemoData() {
   sponsorshipService.reset();
   marketplaceService.reset();
   auditService.reset();
+  discountService.reset();
+  featureService.reset();
+  regionService.reset();
+  roleService.reset();
+  resourceService.reset();
 }

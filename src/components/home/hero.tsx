@@ -8,6 +8,12 @@ import { events } from "@/data/events";
 
 const popular = ["Coffee", "Construction", "Fitness", "Legal", "Real estate"];
 
+/** The events figure disappears with the Events feature. */
+function HeroStat({ events, children }: { events: boolean; children: React.ReactNode }) {
+  const stat = <div>{children}</div>;
+  return events ? <IfFeature feature="events">{stat}</IfFeature> : stat;
+}
+import { IfFeature } from "@/components/features/feature-gate";
 export function Hero() {
   const activeCount = businesses.filter((b) => b.status === "active").length;
   const eventCount = events.filter((e) => e.status === "published").length;
@@ -49,10 +55,10 @@ export function Hero() {
               [`${categories.length}`, "Categories"],
               [`${eventCount - 1}+`, "Upcoming events"],
             ].map(([v, l]) => (
-              <div key={l}>
+              <HeroStat key={l} events={l === "Upcoming events"}>
                 <dt className="text-xs uppercase tracking-wider text-olive-300">{l}</dt>
                 <dd className="mt-1 font-heading text-3xl font-semibold text-white">{v}</dd>
-              </div>
+              </HeroStat>
             ))}
           </dl>
 

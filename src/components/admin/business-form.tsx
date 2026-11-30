@@ -174,7 +174,7 @@ export function BusinessForm({ business }: { business?: Business }) {
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           <Section title="Basic information" description="How the business appears in the directory.">
             <div className="grid gap-5 sm:grid-cols-2">

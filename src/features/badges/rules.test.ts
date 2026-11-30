@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { businesses } from "../../data/businesses.ts";
-import { badgeAssignments, badgeRequests, badges } from "../../lib/mock-data/badges.ts";
+import { badgeAssignments, badgeRequests, badges, memberBadgeAssignments } from "../../lib/mock-data/badges.ts";
+import { users } from "../../data/users.ts";
 import { filterBusinesses, defaultFilters } from "../../lib/business-filters.ts";
-import { activeBadgeIds, badgeState, badgesFor, hasAllBadges } from "./rules.ts";
+import { activeBadgeIds, badgeState, badgesFor, canViewBadge, hasAllBadges } from "./rules.ts";
 
 describe("badges", () => {
-  it("defines the five required badge types", () => {
-    assert.deepEqual(badges.map((b) => b.name), ["Verified Business", "Vet Owned", "Vet Friendly", "First Responder Owned", "Vet / First Responder Discount"]);
+  it("defines the five original public badge types first", () => {
+    assert.deepEqual(badges.slice(0, 5).map((b) => b.name), ["Verified Business", "Vet Owned", "Vet Friendly", "First Responder Owned", "Vet / First Responder Discount"]);
+    for (const b of badges.slice(0, 5)) assert.equal(b.visibility, "public", b.name);
   });
   it("ignores revoked assignments", () => {
     assert.ok(!activeBadgeIds(badgeAssignments, "biz_017").includes("badge_vet_owned"));
@@ -32,6 +34,9 @@ describe("badges", () => {
   });
   it("seed data never gives a badge to a business that doesn't exist, or a request to a non-owner", () => {
     for (const a of badgeAssignments) assert.ok(businesses.some((b) => b.id === a.businessId), a.id);
+    for (const a of memberBadgeAssignments) assert.ok(users.some((u) => u.id === a.memberId && u.role === "user"), a.id);
+    const ids = [...badgeAssignments, ...memberBadgeAssignments].map((a) => a.id);
+    assert.equal(new Set(ids).size, ids.length, "assignment ids are unique");
     for (const r of badgeRequests) assert.equal(businesses.find((b) => b.id === r.businessId)?.ownerId, r.requesterId, r.id);
   });
 });
@@ -69,5 +74,31 @@ describe("auto-awarded badges (client update §5)", () => {
     const a = { id: "a", businessId: "b", badgeId: "badge_vet_owned", status: "active" as const, verifiedOn: "2026-01-01", verifiedBy: "Sam" };
     assert.deepEqual(activeBadgeIds([a], "b"), ["badge_vet_owned"]);
     assert.deepEqual(activeBadgeIds([{ ...a, hidden: true }], "b"), []);
+  });
+});
+
+describe("badge visibility (Phase 2 review §2B)", () => {
+  const all = [...badgeAssignments, ...memberBadgeAssignments];
+  const names = (viewer?: Parameters<typeof canViewBadge>[1], id = "biz_001") => badgesFor(badges, all, id, { viewer }).map((b) => b.name);
+  const staff = (permissions: string[]) => ({ role: "staff" as const, permissions: permissions as never[] });
+
+  it("shows the public only public badges", () => {
+    assert.ok(names(null).includes("Vet Owned"));
+    assert.ok(!names(null).includes("Beta Tester"));
+    assert.ok(!names({ role: "user", permissions: ["badges.view_internal"] }).includes("Beta Tester"), "members never see internal badges");
+  });
+  it("shows Staff Only badges to staff who were given the permission", () => {
+    assert.ok(!names(staff(["badges.manage"])).includes("Beta Tester"));
+    assert.ok(names(staff(["badges.view_internal"])).includes("Beta Tester"));
+    assert.ok(names({ role: "admin", permissions: [] }).includes("Beta Tester"));
+  });
+  it("keeps Admin Only badges from staff unless explicitly granted", () => {
+    assert.ok(!names(staff(["badges.view_internal"]), "biz_010").includes("Priority Follow-up"));
+    assert.ok(names(staff(["badges.view_admin"]), "biz_010").includes("Priority Follow-up"));
+    assert.ok(names({ role: "admin", permissions: [] }, "biz_010").includes("Priority Follow-up"));
+  });
+  it("works for member accounts with the same badge types", () => {
+    assert.deepEqual(names(null, "usr_005"), ["Community Volunteer"]);
+    assert.deepEqual(names({ role: "admin", permissions: [] }, "usr_005"), ["Community Volunteer", "Beta Tester"]);
   });
 });

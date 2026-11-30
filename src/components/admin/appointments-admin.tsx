@@ -119,6 +119,7 @@ export function AppointmentsAdmin() {
             )}
           </>
         }
+        activeFilters={[...(status ? [{ key: "status", label: STATUS[status as AppointmentStatus]?.label ?? status, clear: () => setStatus("") }] : []), ...(topic ? [{ key: "topic", label: topic, clear: () => setTopic("") }] : []), ...(assigned ? [{ key: "assigned", label: assigned === "none" ? "Unassigned" : staff.find((s) => s.id === assigned)?.name ?? assigned, clear: () => setAssigned("") }] : []), ...(when ? [{ key: "when", label: "Upcoming only", clear: () => setWhen("") }] : [])]}
         noMatches={{ onClear: () => { setStatus(""); setTopic(""); setAssigned(""); setWhen(""); } }}
         empty={{ title: "No appointments", description: "Requests from members appear here." }}
       />
@@ -138,7 +139,7 @@ function AppointmentDetail({ appointment, users, onClose }: { appointment: Appoi
         </DialogHeader>
         {appointment && (
           <dl className="grid gap-3 rounded-md border bg-white p-4 text-sm sm:grid-cols-2">
-            <Detail label="Customer">{member?.name ?? appointment.userId}</Detail>
+            <Detail label="Customer"><AdminMemberLink userId={appointment.userId} name={member?.name} /></Detail>
             <Detail label="Contact">{member?.email ?? "No email on file"}</Detail>
             <Detail label="Requested service">{appointment.topic}</Detail>
             <Detail label="Purpose">{appointment.context?.title ?? appointment.topic}</Detail>

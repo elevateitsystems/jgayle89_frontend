@@ -78,7 +78,7 @@ export function EventFormSheet({ open, onOpenChange, event }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 sm:max-w-xl">
+      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 data-[side=right]:w-full sm:max-w-xl">
         <SheetHeader className="border-b border-sand-200 p-5">
           <SheetTitle>{editing ? "Edit event" : "Add event"}</SheetTitle>
           <SheetDescription>{editing ? "Update the details below." : "Fill in the details. Save as a draft or publish immediately."}</SheetDescription>

@@ -88,7 +88,7 @@ export function PlansAdmin() {
       />
 
       <Tabs value={audience} onValueChange={(v) => setAudience(v as PlanAudience)}>
-        <TabsList className="mb-4 h-auto p-1">
+        <TabsList className="mb-4 !h-auto max-w-full flex-wrap justify-start p-1">
           {AUDIENCES.map((a) => <TabsTrigger key={a} value={a} className="h-9 px-4">{AUDIENCE_LABEL[a]}</TabsTrigger>)}
         </TabsList>
         {AUDIENCES.map((a) => (
@@ -183,7 +183,7 @@ function PlanFormSheet({ open, onOpenChange, plan, cloneFrom, defaultAudience }:
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 sm:max-w-xl">
+      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 data-[side=right]:w-full sm:max-w-xl">
         <SheetHeader className="border-b border-sand-200 p-5">
           <SheetTitle>{editing ? `Edit ${plan.name}` : cloneFrom ? `Duplicate ${cloneFrom.name}` : "Create plan"}</SheetTitle>
           <SheetDescription>Changes apply to new and existing subscribers of this plan.</SheetDescription>

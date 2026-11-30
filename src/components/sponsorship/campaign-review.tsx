@@ -101,12 +101,13 @@ export function CampaignReviewQueue({ family, title, description }: Props) {
             {GROUPS.map((g) => <option key={g} value={g}>{GROUP_LABEL[g]}</option>)}
           </NativeSelect>
         }
+        activeFilters={[...(group ? [{ key: "group", label: GROUP_LABEL[group as CampaignGroup], clear: () => setGroup("") }] : [])]}
         noMatches={{ onClear: () => setGroup("") }}
         empty={{ title: "No campaigns yet", description: "Submissions from advertisers will appear here." }}
       />
 
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpenId(null)}>
-        <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 sm:max-w-2xl">
+        <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 data-[side=right]:w-full sm:max-w-2xl">
           {open && openProduct && (
             <>
               <SheetHeader className="border-b border-sand-200 p-5"><SheetTitle>{open.name}</SheetTitle><SheetDescription>Check the creative is accurate and appropriately labelled before approving.</SheetDescription></SheetHeader>

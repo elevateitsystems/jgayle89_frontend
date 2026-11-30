@@ -3,6 +3,8 @@ import { describe, it } from "node:test";
 import {
   ADMIN_SECTIONS,
   ALL_PERMISSION_IDS,
+  STAFF_PERMISSIONS,
+  setSectionAccess,
   adminAccessState,
   hasPermission,
   homePathFor,
@@ -46,21 +48,23 @@ describe("navigation per access group", () => {
     assert.deepEqual(
       [...ids(all)].sort(),
       [
-        "advertising-reviews", "appointments", "badges", "benefits", "business-offers", "businesses", "categories", "dashboard", "edit-requests",
-        "events", "freebies", "import", "photos", "service-orders", "services", "sponsorship-approvals", "sponsorship-operations", "users", "verification",
+        "activity", "ad-products", "advertising-reviews", "appointments", "badges", "benefits", "business-analytics", "business-offers", "businesses", "campaigns",
+        "categories", "dashboard", "edit-requests", "events", "freebies", "import", "payments", "photos", "plans", "regions", "reports", "resources", "service-orders",
+        "services", "settings", "sponsorship-approvals", "sponsorship-operations", "sponsorship-packages", "subscriptions", "users", "verification",
       ],
     );
-    for (const adminOnly of ["staff", "business-analytics", "activity", "plans", "subscriptions", "ad-products", "campaigns", "payments", "reports", "settings"]) {
+    // Staff Management and Feature Visibility can never be delegated.
+    for (const adminOnly of ["staff", "features"]) {
       assert.ok(!ids(all).includes(adminOnly as never), adminOnly);
     }
   });
   it("reviewer-style staff only get the review queues they were granted", () => {
-    assert.deepEqual([...ids(staff(["edits.review", "verification.review", "badges.manage"]))].sort(), ["badges", "dashboard", "edit-requests", "verification"]);
+    assert.deepEqual([...ids(staff(["edits.review", "verification.review", "badges.manage"]))].sort(), ["badges", "dashboard", "edit-requests", "regions", "verification"]);
   });
   it("limited staff see only the dashboard plus what they were granted", () => {
-    assert.deepEqual(ids(staff(["photos.upload"])), ["dashboard", "photos"]);
-    assert.deepEqual(ids(staff(["events.manage"])), ["dashboard", "events"]);
-    assert.deepEqual(ids(staff([])), ["dashboard"]);
+    assert.deepEqual(ids(staff(["photos.upload"])), ["dashboard", "regions", "photos"]);
+    assert.deepEqual(ids(staff(["events.manage"])), ["dashboard", "regions", "events"]);
+    assert.deepEqual(ids(staff([])), ["dashboard", "regions"]);
   });
   it("registered users and guests see no admin sections", () => {
     assert.deepEqual(ids(member), []);
@@ -125,16 +129,45 @@ describe("structure permissions (client section 11-D)", () => {
 describe("permissions registry", () => {
   it("offers every grantable permission and drops unknown ones", () => {
     assert.deepEqual([...ALL_PERMISSION_IDS].sort(), [
-      "advertising.review", "appointments.manage", "badge_types.manage", "badges.manage", "benefits.manage", "businesses.manage",
-      "categories.manage", "csv.import", "edits.review", "events.manage", "offers.manage", "photos.upload", "services.discounts",
-      "services.manage", "sponsorships.review", "subcategories.manage", "users.manage", "verification.review",
+      "activity.view", "ad_products.manage", "advertising.review", "appointments.manage", "badge_types.manage", "badges.manage", "badges.view_admin",
+      "badges.view_internal", "benefits.manage", "business_analytics.view", "businesses.manage", "campaigns.view", "categories.manage", "csv.import",
+      "edits.review", "events.manage", "members.view_dob", "offers.manage", "payments.view", "photos.upload", "plans.manage", "regions.manage", "reports.view",
+      "resources.manage", "services.discounts", "services.manage", "settings.manage", "sponsorships.manage", "sponsorships.review", "subcategories.manage",
+      "subscriptions.manage", "users.manage", "verification.review",
     ]);
-    assert.deepEqual(sanitizePermissions(["events.manage", "orders.manage", "resources.manage", "nope"]), ["events.manage"]);
+    assert.deepEqual(sanitizePermissions(["events.manage", "orders.manage", "staff.manage", "nope"]), ["events.manage"]);
   });
   it("every permission unlocks at least one section, so none is a dead switch", () => {
     const unlocks = (s: (typeof ADMIN_SECTIONS)[number], p: string) =>
       (s.requires.kind === "permission" && s.requires.permission === p) || (s.requires.kind === "any" && (s.requires.permissions as string[]).includes(p));
-    for (const p of ALL_PERMISSION_IDS) assert.ok(ADMIN_SECTIONS.some((s) => unlocks(s, p)), p);
+    // "Capability" permissions unlock private data or actions inside a section instead of a section of their own.
+    for (const p of STAFF_PERMISSIONS.filter((x) => !x.capability)) assert.ok(ADMIN_SECTIONS.some((s) => unlocks(s, p.id)), p.id);
+  });
+});
+
+describe("per-employee section access (Phase 2 review §4)", () => {
+  it("grants a section by adding its permission", () => {
+    const next = setSectionAccess({ permissions: [], blockedSections: [] }, "subscriptions", true);
+    assert.deepEqual(next, { permissions: ["subscriptions.manage"], blockedSections: [] });
+    assert.equal(adminAccessState({ role: "staff", ...next }, "/admin/subscriptions"), "allowed");
+  });
+  it("removes an exclusive permission with its section", () => {
+    const next = setSectionAccess({ permissions: ["events.manage"], blockedSections: [] }, "events", false);
+    assert.deepEqual(next, { permissions: [], blockedSections: [] });
+  });
+  it("switches off one of two sections that share a permission", () => {
+    const start = { permissions: ["offers.manage"] as Permission[], blockedSections: [] as string[] };
+    const next = setSectionAccess(start, "freebies", false);
+    const user = { role: "staff" as const, ...next };
+    assert.equal(adminAccessState(user, "/admin/freebies"), "forbidden-permission");
+    assert.equal(adminAccessState(user, "/admin/business-offers"), "allowed");
+    assert.equal(adminAccessState({ role: "staff" as const, ...setSectionAccess(next, "freebies", true) }, "/admin/freebies"), "allowed");
+  });
+  it("never lets staff into Staff Management or Feature Visibility", () => {
+    const all = staff([...ALL_PERMISSION_IDS]);
+    assert.equal(adminAccessState(all, "/admin/staff"), "forbidden-permission");
+    assert.equal(adminAccessState(all, "/admin/features"), "forbidden-permission");
+    assert.deepEqual(setSectionAccess({ permissions: [], blockedSections: [] }, "staff", true), { permissions: [], blockedSections: [] });
   });
 });
 
