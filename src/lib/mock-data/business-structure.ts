@@ -42,4 +42,12 @@ export const businessStructure: Record<string, BusinessStructure> = {
   "garrison-barber-shave": { subcategories: ["sub-barbers-and-salons"], createdBy: "usr_001", updatedBy: "usr_002", updatedAt: "2026-11-13" },
   "cape-fear-hardware-supply": { subcategories: ["sub-hardware-and-supplies"], listingKind: "veteran_friendly", createdBy: "usr_002" },
   "front-range-family-dental": { subcategories: ["sub-dental-and-health-care"], listingKind: "veteran_friendly", createdBy: "usr_004" },
+  "palm-coast-veterans-alliance": { subcategories: ["sub-nonprofit-organizations", "sub-veteran-support"], listingKind: "veteran_friendly", createdBy: "usr_002" },
+  "harbor-table-food-bank": { subcategories: ["sub-food-banks-and-pantries"], listingKind: "veteran_friendly", createdBy: "usr_002" },
+  "lake-worth-community-pantry": { subcategories: ["sub-food-banks-and-pantries"], listingKind: "veteran_friendly", createdBy: "usr_002" },
+  "boynton-family-support-network": { subcategories: ["sub-nonprofit-organizations"], listingKind: "veteran_friendly", createdBy: "usr_002" },
+  "cumberland-neighbors-food-bank": { subcategories: ["sub-food-banks-and-pantries"], listingKind: "veteran_friendly", createdBy: "usr_002" },
+  "front-range-veteran-outreach": { subcategories: ["sub-nonprofit-organizations", "sub-veteran-support"], listingKind: "veteran_friendly", createdBy: "usr_002" },
+  "alamo-hope-food-pantry": { subcategories: ["sub-food-banks-and-pantries"], listingKind: "veteran_friendly", createdBy: "usr_002" },
+  "bay-area-military-family-foundation": { subcategories: ["sub-nonprofit-organizations"], listingKind: "veteran_friendly", createdBy: "usr_002" },
 };

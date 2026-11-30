@@ -2,6 +2,8 @@
 
 import { useMemo } from "react";
 import { useStore } from "@/hooks/use-store";
+import { useFeatureAccess } from "@/hooks/use-features";
+import { canUseFeature } from "@/lib/site-features";
 import { liveCampaigns, ofKind } from "@/features/advertising/rules";
 import { todayISO } from "@/lib/date";
 import { adProductStore, campaignStore, creditStore } from "@/services/ad-service";
@@ -37,7 +39,13 @@ export function usePromotionAssignments() {
 export function useLiveCampaigns() {
   const campaigns = useCampaigns();
   const products = useAdProducts();
-  return useMemo(() => liveCampaigns(campaigns, products, todayISO()), [campaigns, products]);
+  const sponsorships = useFeatureAccess("sponsorships");
+  // Switching the Sponsorships feature off also takes sponsorship placements off the public site.
+  const showSponsorships = canUseFeature(sponsorships);
+  return useMemo(
+    () => liveCampaigns(campaigns, showSponsorships ? products : products.filter((p) => p.family !== "sponsorship"), todayISO()),
+    [campaigns, products, showSponsorships],
+  );
 }
 
 export function useLiveCampaignsOfKind(kind: AdProduct["kind"]) {

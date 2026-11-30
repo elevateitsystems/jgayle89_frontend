@@ -1,7 +1,17 @@
-const features = {
-  /** Public Benefits Directory — switched on by the client's 2026-11 update (public, no account needed). */
-  benefits: true as boolean,
-};
+import type { FeatureKey } from "@/types";
+
+/** Navigation links tagged with `feature` follow Admin → Feature Visibility. */
+const nav: { label: string; href: string; feature?: FeatureKey }[] = [
+  { label: "Directory", href: "/directory" },
+  { label: "Benefits", href: "/benefits", feature: "benefits" },
+  { label: "Freebies & Discounts", href: "/freebies", feature: "freebies" },
+  { label: "Promotions", href: "/promotions", feature: "promotions" },
+  { label: "Events", href: "/events", feature: "events" },
+  { label: "Resources", href: "/resources", feature: "resources" },
+  { label: "Merchandise", href: "/merchandise", feature: "merchandise" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "About", href: "/#mission" },
+];
 
 export const siteConfig = {
   name: "Mission: SITREP",
@@ -24,21 +34,7 @@ export const siteConfig = {
     { label: "Instagram", href: "#" },
     { label: "LinkedIn", href: "#" },
   ],
-  /**
-   * Phase gates. Features for later phases stay in the codebase but are OFF:
-   * their routes 404 and they are not linked from navigation.
-   */
-  features,
-  nav: [
-    { label: "Directory", href: "/directory" },
-    ...(features.benefits ? [{ label: "Benefits", href: "/benefits" }] : []),
-    { label: "Freebies & Discounts", href: "/freebies" },
-    { label: "Promotions", href: "/promotions" },
-    { label: "Events", href: "/events" },
-    { label: "Resources", href: "/resources" },
-    { label: "Pricing", href: "/pricing" },
-    { label: "About", href: "/#mission" },
-  ],
+  nav,
 } as const;
 
 export const DEMO_NOTICE =

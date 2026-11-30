@@ -82,6 +82,7 @@ export function ServiceOrdersAdmin() {
             {(Object.keys(ORDER_STATUS) as ServiceOrderStatus[]).map((s) => <option key={s} value={s}>{ORDER_STATUS[s].label}</option>)}
           </NativeSelect>
         }
+        activeFilters={[...(status ? [{ key: "status", label: ORDER_STATUS[status as ServiceOrderStatus]?.label ?? status, clear: () => setStatus("") }] : [])]}
         noMatches={{ onClear: () => setStatus("") }}
         empty={{ title: "No orders yet", description: "Purchases appear here as soon as they're made." }}
       />

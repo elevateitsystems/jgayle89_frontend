@@ -1,5 +1,7 @@
 "use client";
 
+import { ActiveFilters } from "@/components/shared/active-filters";
+import { CollapsibleFilters } from "@/components/shared/collapsible-filters";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Gift, Info, Search } from "lucide-react";
@@ -55,6 +57,7 @@ export function FreebiesClient() {
       </section>
 
       <div className="container-page py-8 sm:py-12">
+        <CollapsibleFilters count={category ? 1 : 0}>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
           {["", ...categories.map((x) => x.id)].map((c) => (
             <button
@@ -72,7 +75,16 @@ export function FreebiesClient() {
             </button>
           ))}
         </div>
+        </CollapsibleFilters>
 
+        <ActiveFilters
+          className="mt-4"
+          chips={[
+            ...(q ? [{ key: "q", label: `Search: ${q}`, clear: () => setQ("") }] : []),
+            ...(category ? [{ key: "category", label: categories.find((x) => x.id === category)?.name ?? category, clear: () => setCategory("") }] : []),
+          ]}
+          onClearAll={() => { setQ(""); setCategory(""); }}
+        />
         <p className="mt-5 text-sm text-muted-foreground" aria-live="polite">
           {loading ? "Loading offers…" : <><span className="font-semibold text-foreground">{results.length}</span> {results.length === 1 ? "offer" : "offers"}</>}
         </p>

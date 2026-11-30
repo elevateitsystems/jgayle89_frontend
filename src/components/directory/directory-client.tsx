@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, LayoutGrid, List, Map as MapIcon, Search, SlidersHorizontal, X, MapPin } from "lucide-react";
+import { ChevronLeft, ChevronRight, LayoutGrid, List, Map as MapIcon, Search, SlidersHorizontal, MapPin } from "lucide-react";
 import { BusinessCard, BusinessCardSkeleton } from "./business-card";
 import { FilterPanel } from "./filter-panel";
+import { ActiveFilters } from "@/components/shared/active-filters";
 import { DemoNotice } from "@/components/shared/demo-notice";
 import { EmptyState, ErrorState } from "@/components/shared/empty-state";
 import { MapView } from "@/components/shared/map-view";
@@ -39,9 +40,15 @@ export function DirectoryClient() {
   const debouncedQ = useDebouncedValue(filters.q, 150);
   const debouncedLoc = useDebouncedValue(filters.location, 150);
 
+  // Badge ids the viewer may not see (internal badges, or ones that no longer exist) are ignored.
+  const shownBadges = useMemo(() => filters.badges.filter((id) => badges.some((b) => b.id === id)), [filters.badges, badges]);
+  const effective = useMemo(
+    () => ({ ...filters, badges: shownBadges, q: debouncedQ, location: debouncedLoc }),
+    [filters, shownBadges, debouncedQ, debouncedLoc],
+  );
   const matches = useMemo(
-    () => filterBusinesses(businesses, { ...filters, q: debouncedQ, location: debouncedLoc }, categoryName, idsFor),
-    [businesses, filters, debouncedQ, debouncedLoc, categoryName, idsFor],
+    () => filterBusinesses(businesses, effective, categoryName, idsFor),
+    [businesses, effective, categoryName, idsFor],
   );
   // Paid placements are pinned to the top of results the visitor's filters already match — and always labelled.
   const { list: results, sponsoredIds } = useMemo(() => pinSponsored(matches, live, { category: filters.category }), [matches, live, filters.category]);
@@ -49,18 +56,18 @@ export function DirectoryClient() {
   // Category & subcategory counts reflect the other active filters (but not the category filters themselves).
   // A business in several categories counts once in each; the total counts businesses.
   const { counts, totalForCounts } = useMemo(() => {
-    const base = filterBusinesses(businesses, { ...filters, q: debouncedQ, location: debouncedLoc, category: "", subcategory: "" }, categoryName, idsFor);
+    const base = filterBusinesses(businesses, { ...effective, category: "", subcategory: "" }, categoryName, idsFor);
     const acc: Record<string, number> = {};
     for (const b of base) {
       for (const id of new Set([b.category, ...(b.secondaryCategories ?? []), ...(b.subcategories ?? [])])) acc[id] = (acc[id] ?? 0) + 1;
     }
     return { counts: acc, totalForCounts: base.length };
-  }, [businesses, filters, debouncedQ, debouncedLoc, categoryName, idsFor]);
+  }, [businesses, effective, categoryName, idsFor]);
 
   const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
   const paged = view === "map" ? results : results.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
-  const filterCount = activeFilterCount(filters);
+  const filterCount = activeFilterCount({ ...filters, badges: shownBadges });
 
   useEffect(() => {
     if (page !== safePage) setPage(safePage);
@@ -86,12 +93,14 @@ export function DirectoryClient() {
   }
 
   const activeChips = [
+    filters.q && { key: "q", label: `Search: ${filters.q}`, clear: () => update({ q: "" }) },
+    filters.location && { key: "location", label: `Location: ${filters.location}`, clear: () => update({ location: "" }) },
     filters.category && { key: "category", label: categoryById(filters.category)?.name ?? filters.category, clear: () => update({ category: "", subcategory: "" }) },
     filters.subcategory && { key: "subcategory", label: categoryById(filters.subcategory)?.name ?? filters.subcategory, clear: () => update({ subcategory: "" }) },
     filters.branch && { key: "branch", label: filters.branch, clear: () => update({ branch: "" }) },
     filters.minRating > 0 && { key: "rating", label: `${filters.minRating}+ stars`, clear: () => update({ minRating: 0 }) },
     filters.hiring && { key: "hiring", label: "Currently hiring", clear: () => update({ hiring: false }) },
-    ...filters.badges.map((id) => ({ key: `badge-${id}`, label: badges.find((b) => b.id === id)?.name ?? id, clear: () => update({ badges: filters.badges.filter((x) => x !== id) }) })),
+    ...shownBadges.map((id) => ({ key: `badge-${id}`, label: badges.find((b) => b.id === id)?.name ?? id, clear: () => update({ badges: filters.badges.filter((x) => x !== id) }) })),
   ].filter(Boolean) as { key: string; label: string; clear: () => void }[];
 
   const views: { id: DirectoryView; label: string; icon: typeof LayoutGrid }[] = [
@@ -231,21 +240,7 @@ export function DirectoryClient() {
               </div>
             </div>
 
-            {activeChips.length > 0 && (
-              <ul className="mt-4 flex flex-wrap gap-2" aria-label="Active filters">
-                {activeChips.map((c) => (
-                  <li key={c.key}>
-                    <button
-                      type="button"
-                      onClick={c.clear}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-olive-100 px-3 py-1.5 text-xs font-medium text-olive-900 hover:bg-olive-200"
-                    >
-                      {c.label} <X className="size-3" aria-label="Remove filter" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ActiveFilters chips={activeChips} onClearAll={clear} className="mt-4" />
 
             <div className="mt-5 space-y-4">
               <DemoNotice />

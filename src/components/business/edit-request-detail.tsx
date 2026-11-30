@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminMemberLink } from "@/components/admin/entity-links";
 import Image from "next/image";
 import { CheckCircle2, CircleDot, FileText, MessageSquareWarning, XCircle } from "lucide-react";
 import { ChangeDiff } from "./change-diff";
@@ -23,7 +24,7 @@ export function EditRequestDetail({ request: r }: { request: BusinessEditRequest
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-xs text-muted-foreground">Requested by {r.requesterName} · {formatDate(r.createdAt)}</p>
+          <p className="text-xs text-muted-foreground">Requested by <AdminMemberLink userId={r.requesterId} name={r.requesterName} className="font-medium" /> · {formatDate(r.createdAt)}</p>
           <p className="font-mono text-[11px] text-muted-foreground">{r.id}</p>
         </div>
         <EditStatusPill status={r.status} />

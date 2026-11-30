@@ -1,5 +1,6 @@
 import { addDays, daysBetween, daysFromToday } from "../date.ts";
 import { campaigns } from "./advertising.ts";
+import { demoMembers } from "./members.ts";
 import { plans } from "./membership.ts";
 import type { BillingCycle, Invoice, Subscription, SubscriptionStatus } from "../../types/index.ts";
 
@@ -36,6 +37,17 @@ const seeds: Seed[] = [
   { n: 11, audience: "business", subjectId: "biz_010", ownerId: "usr_016", planId: "plan_biz_pro", cycle: "monthly", status: "past_due", renewsIn: -1, startedAgo: 60 },
   { n: 12, audience: "business", subjectId: "biz_011", ownerId: "usr_017", planId: "plan_biz_growth", cycle: "annual", renewsIn: 120, startedAgo: 245 },
 ];
+
+// Paid plans for the additional demo members; each subscription starts on the day they joined.
+demoMembers.filter((m) => m.tier !== "Free").forEach((m, i) => {
+  seeds.push({
+    n: 100 + i, audience: m.userType, subjectId: m.id, ownerId: m.id,
+    planId: `plan_${m.userType === "veteran" ? "vet" : "civ"}_${m.tier.toLowerCase()}`,
+    cycle: i % 5 === 0 ? "annual" : "monthly",
+    renewsIn: i % 5 === 0 ? 120 + i * 4 : 2 + (i % 27),
+    startedAgo: daysBetween(m.joined, daysFromToday(0)),
+  });
+});
 
 export const subscriptions: Subscription[] = seeds.map((s) => ({
   id: `sub_${String(s.n).padStart(3, "0")}`,

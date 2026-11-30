@@ -73,6 +73,7 @@ export function PaymentsAdmin() {
             <NativeSelect aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className="w-40"><option value="">All statuses</option>{(["paid", "pending", "failed", "refunded"] as const).map((s) => <option key={s} value={s}>{s}</option>)}</NativeSelect>
           </>
         }
+        activeFilters={[...(kind ? [{ key: "kind", label: kind, clear: () => setKind("") }] : []), ...(status ? [{ key: "status", label: `Status: ${status.replace(/_/g, " ")}`, clear: () => setStatus("") }] : [])]}
         noMatches={{ onClear: () => { setKind(""); setStatus(""); } }}
         empty={{ title: "No transactions yet", description: "Payments will appear here." }}
         pageSize={10}

@@ -30,7 +30,7 @@ export function OwnerOverview({ user }: { user: AppUser }) {
   const mineCampaigns = useMemo(() => campaigns.filter((c) => c.ownerId === user.id), [campaigns, user.id]);
   const today = todayISO();
   const active = mineCampaigns.filter((c) => displayStatus(c, today) === "active");
-  const badgeCount = assignments.filter((a) => a.status === "active" && ids.has(a.businessId)).length;
+  const badgeCount = assignments.filter((a) => a.status === "active" && !!a.businessId && ids.has(a.businessId)).length;
   const pending = requests.filter((r) => r.status === "pending").length;
 
   const attention = (() => {

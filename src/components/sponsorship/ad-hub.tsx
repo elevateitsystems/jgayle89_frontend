@@ -80,7 +80,7 @@ export function AdHub({ family }: { family: AdFamily }) {
       </section>
 
       <Tabs defaultValue="marketplace">
-        <TabsList className="mb-4 h-auto p-1">
+        <TabsList className="mb-4 !h-auto max-w-full flex-wrap justify-start p-1">
           <TabsTrigger value="marketplace" className="h-9 px-4">Marketplace</TabsTrigger>
           <TabsTrigger value="campaigns" className="h-9 px-4">{family === "sponsorship" ? "Assigned placements" : `My campaigns (${mine.length})`}</TabsTrigger>
         </TabsList>
@@ -214,6 +214,7 @@ function MyCampaigns({ campaigns, products, loading, empty }: { campaigns: AdCam
             {GROUPS.map((g) => <option key={g} value={g}>{GROUP_LABEL[g]}</option>)}
           </NativeSelect>
         }
+        activeFilters={[...(group ? [{ key: "group", label: GROUP_LABEL[group as CampaignGroup], clear: () => setGroup("") }] : [])]}
         noMatches={{ onClear: () => setGroup("") }}
         empty={{ title: empty, description: "Browse the marketplace and create your first campaign." }}
       />

@@ -63,16 +63,17 @@ export function EditRequestReviewQueue() {
             <option value="rejected">Rejected</option>
           </NativeSelect>
         }
+        activeFilters={[...(status ? [{ key: "status", label: `Status: ${status.replace(/_/g, " ")}`, clear: () => setStatus("") }] : [])]}
         noMatches={{ onClear: () => setStatus("") }}
         empty={{ title: "No edit requests", description: "Requests from business owners will appear here." }}
       />
 
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpenId(null)}>
-        <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 sm:max-w-2xl">
+        <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 data-[side=right]:w-full sm:max-w-2xl">
           {open && (
             <>
               <SheetHeader className="border-b border-sand-200 p-5">
-                <SheetTitle>{open.businessName}</SheetTitle>
+                <SheetTitle><AdminBusinessLink businessId={open.businessId} name={open.businessName} /></SheetTitle>
                 <SheetDescription>Review the requested changes against the live listing.</SheetDescription>
               </SheetHeader>
               <div className="flex-1 space-y-6 overflow-y-auto p-5">

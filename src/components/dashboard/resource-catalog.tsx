@@ -1,5 +1,7 @@
 "use client";
 
+import { ActiveFilters } from "@/components/shared/active-filters";
+import { CollapsibleFilters } from "@/components/shared/collapsible-filters";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ExternalLink, Lock, Search } from "lucide-react";
@@ -8,7 +10,8 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { cheapestPlanWith, hasFeature } from "@/features/membership/access";
 import { useAllPlans, useResolvedPlan } from "@/features/membership/hooks";
-import { resourceService } from "@/services/resource-service";
+import { useResources } from "@/features/resources/hooks";
+import { ResourceImage } from "@/components/resources/resource-media";
 import { cn } from "@/lib/utils";
 import type { CommunityResource, PlanAudience, ResourceKind } from "@/types";
 
@@ -30,9 +33,10 @@ export function ResourceCatalog({ kinds, audience, userId, searchLabel, showSpon
   const plans = useAllPlans();
   const [q, setQ] = useState("");
   const [tag, setTag] = useState("");
+  const stored = useResources();
   const all = useMemo(
-    () => resourceService.byKinds(kinds, isPublic ? undefined : audience as "veteran" | "civilian").filter((r) => !isPublic || !r.requiresFeature),
-    [kinds, audience, isPublic],
+    () => stored.filter((r) => !r.hidden && kinds.includes(r.kind) && (isPublic ? !r.requiresFeature : r.audience === "all" || r.audience === audience)),
+    [stored, kinds, audience, isPublic],
   );
   const tags = useMemo(() => [...new Set(all.flatMap((r) => r.tags))].sort(), [all]);
   const results = useMemo(() => {
@@ -49,6 +53,7 @@ export function ResourceCatalog({ kinds, audience, userId, searchLabel, showSpon
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={searchLabel} className="h-10 w-full rounded-md border border-input bg-white pl-10 pr-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm" />
         </label>
         {tags.length > 0 && (
+          <CollapsibleFilters count={tag ? 1 : 0}>
           <div role="group" aria-label="Filter by topic" className="flex flex-wrap gap-2">
             {["", ...tags].map((t) => (
               <button
@@ -62,7 +67,12 @@ export function ResourceCatalog({ kinds, audience, userId, searchLabel, showSpon
               </button>
             ))}
           </div>
+          </CollapsibleFilters>
         )}
+        <ActiveFilters
+          chips={[...(q ? [{ key: "q", label: `Search: ${q}`, clear: () => setQ("") }] : []), ...(tag ? [{ key: "tag", label: `Topic: ${tag}`, clear: () => setTag("") }] : [])]}
+          onClearAll={() => { setQ(""); setTag(""); }}
+        />
       </div>
 
       {showSponsors && <SponsorStrip kind="resource_sponsorship" resourceIds={results.map((r) => r.id)} />}
@@ -90,12 +100,14 @@ export function ResourceCard({ resource: r, locked, neededPlan }: { resource: Co
   const external = /^https?:\/\//.test(r.url);
   return (
     <article className="flex h-full flex-col rounded-lg border bg-card p-5 shadow-card">
+      {r.image && <div className="relative -mx-5 -mt-5 mb-4 aspect-[16/9] overflow-hidden rounded-t-lg bg-sand-200"><ResourceImage src={r.image} alt="" sizes="(min-width: 1280px) 380px, (min-width: 768px) 45vw, 100vw" /></div>}
       <p className="text-xs font-medium uppercase tracking-wider text-olive-700">{r.provider}</p>
       <h3 className="mt-1.5 text-lg font-semibold leading-snug text-olive-950">{r.title}</h3>
       <p className="mt-2 flex-1 text-sm leading-relaxed text-foreground/80">{r.summary}</p>
       <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Topics">
         {r.tags.map((t) => <li key={t} className="rounded-full bg-sand-100 px-2.5 py-0.5 text-xs capitalize text-olive-900">{t}</li>)}
       </ul>
+      {!locked && (r.gallery?.length || r.videos?.length) ? <Link href={`/resources/${r.id}`} className="mt-3 text-sm font-semibold text-olive-700 hover:underline">Photos &amp; videos<span className="sr-only"> for {r.title}</span></Link> : null}
       <div className="mt-4">
         {locked ? (
           <Link href="/dashboard/membership" className={cn(buttonVariants({ variant: "outline" }), "w-full")}>

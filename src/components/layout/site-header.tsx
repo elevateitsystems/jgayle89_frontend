@@ -17,6 +17,7 @@ import {
 import { siteConfig } from "@/config/site";
 import { useSession } from "@/hooks/use-session";
 import { useRegistrationOpen } from "@/hooks/use-settings";
+import { useFeatureLinks } from "@/hooks/use-features";
 import { authService } from "@/services/auth-service";
 import { ROLE_LABEL, USER_TYPE_LABEL, homePathFor } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ export function SiteHeader() {
   const router = useRouter();
   const session = useSession();
   const registrationOpen = useRegistrationOpen();
+  const links = useFeatureLinks(siteConfig.nav);
   const [open, setOpen] = useState(false);
   /** e.g. "Veteran / Military" for members, "Staff" / "Administrator" for the back office. */
   const roleLine = session ? (session.role === "user" && session.userType ? USER_TYPE_LABEL[session.userType] : ROLE_LABEL[session.role]) : "";
@@ -52,8 +54,8 @@ export function SiteHeader() {
       <div className="container-page flex h-[76px] items-center justify-between gap-4 lg:h-24">
         <Logo imgClassName="h-14 lg:h-[72px]" priority />
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          {siteConfig.nav.map((item) => (
+        <nav aria-label="Primary" className="hidden items-center gap-1 xl:flex">
+          {links.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -65,11 +67,12 @@ export function SiteHeader() {
               )}
             >
               {item.label}
+              {item.tag && <span className="ml-1 rounded-full bg-brass-soft px-1.5 py-0.5 text-[10px] font-bold uppercase text-sand-700">{item.tag}</span>}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           {session ? (
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -109,7 +112,7 @@ export function SiteHeader() {
 
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger
-            render={<Button variant="outline" size="icon" className="lg:hidden" aria-label="Open menu" />}
+            render={<Button variant="outline" size="icon" className="xl:hidden" aria-label="Open menu" />}
           >
             <Menu />
           </SheetTrigger>
@@ -118,8 +121,8 @@ export function SiteHeader() {
               <SheetTitle className="sr-only">Menu</SheetTitle>
               <Logo imgClassName="h-14" href={null} />
             </SheetHeader>
-            <nav aria-label="Mobile" className="flex flex-col p-3">
-              {siteConfig.nav.map((item) => (
+            <nav aria-label="Mobile" className="flex flex-col overflow-y-auto p-3">
+              {links.map((item) => (
                 <SheetClose
                   key={item.href}
                   nativeButton={false}
@@ -134,6 +137,7 @@ export function SiteHeader() {
                   }
                 >
                   {item.label}
+                  {item.tag && <span className="ml-2 rounded-full bg-brass-soft px-1.5 py-0.5 text-[10px] font-bold uppercase text-sand-700">{item.tag}</span>}
                 </SheetClose>
               ))}
             </nav>

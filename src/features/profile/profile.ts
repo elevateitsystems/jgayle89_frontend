@@ -3,6 +3,7 @@
  * Pure module — the forms, the services and the tests all use it. The API must apply the same validation.
  */
 import { MEMBER_BRANCHES } from "../../types/profile.ts";
+import { dobIssue } from "../members/birthday.ts";
 import type { AppUser, FirstResponderCategory, MemberBranch, ProfileLike, ServiceStatus } from "../../types/index.ts";
 
 export const SERVICE_STATUS_LABEL: Record<ServiceStatus, string> = {
@@ -43,12 +44,15 @@ export interface ProfileFormValues {
   firstResponder: boolean;
   frCategory: string;
   frOther: string;
+  /** "YYYY-MM-DD" or "" (optional). */
+  dob: string;
+  birthdayOptIn: boolean;
 }
 
 export const emptyProfile: Omit<ProfileFormValues, "name" | "userType"> = {
   branch: "", serviceStatus: "", disabledVeteran: false, combatVeteran: false, purpleHeart: false,
   serviceStart: "", serviceEnd: "", datesApproximate: false, city: "", state: "", zip: "",
-  firstResponder: false, frCategory: "", frOther: "",
+  firstResponder: false, frCategory: "", frOther: "", dob: "", birthdayOptIn: false,
 };
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -63,7 +67,7 @@ export interface ProfileIssue {
  * Field-level problems. Veterans must give military details and residence; dates may be estimates.
  * `currentMonth` is "YYYY-MM" (passed in so tests are deterministic).
  */
-export function profileIssues(v: ProfileFormValues, currentMonth: string, stateCodes: readonly string[]): ProfileIssue[] {
+export function profileIssues(v: ProfileFormValues, currentMonth: string, stateCodes: readonly string[], today = new Date().toISOString().slice(0, 10)): ProfileIssue[] {
   const out: ProfileIssue[] = [];
   const add = (path: keyof ProfileFormValues, message: string) => out.push({ path, message });
   const veteran = v.userType === "veteran";
@@ -91,6 +95,10 @@ export function profileIssues(v: ProfileFormValues, currentMonth: string, stateC
     if (!FIRST_RESPONDER_CATEGORIES.includes(v.frCategory as FirstResponderCategory)) add("frCategory", "Choose your first responder category");
     else if (v.frCategory === "other" && v.frOther.trim().length < 2) add("frOther", "Tell us your first responder role");
   }
+  // Date of birth is optional, but birthday messages need one.
+  const dobProblem = dobIssue(v.dob, today);
+  if (dobProblem) add("dob", dobProblem);
+  else if (v.birthdayOptIn && !v.dob) add("dob", "Add your date of birth to receive birthday messages");
   return out;
 }
 
@@ -118,6 +126,8 @@ export function formToProfile(v: ProfileFormValues): ProfileLike {
     firstResponder: v.firstResponder
       ? { category: v.frCategory as FirstResponderCategory, otherLabel: v.frCategory === "other" ? v.frOther.trim() : undefined }
       : undefined,
+    dob: v.dob || undefined,
+    birthdayOptIn: !!v.dob && v.birthdayOptIn,
   };
 }
 
@@ -141,6 +151,8 @@ export function profileToForm(u: AppUser): ProfileFormValues {
     firstResponder: !!u.firstResponder,
     frCategory: u.firstResponder?.category ?? "",
     frOther: u.firstResponder?.otherLabel ?? "",
+    dob: u.dob ?? "",
+    birthdayOptIn: u.birthdayOptIn ?? false,
   };
 }
 

@@ -1,9 +1,11 @@
 "use client";
 
-import { CalendarClock, CreditCard, RefreshCw } from "lucide-react";
+import { CalendarClock, CreditCard, RefreshCw, Tag, Wallet } from "lucide-react";
 import { StatusPill } from "@/components/dashboard/status-pill";
 import { Button } from "@/components/ui/button";
-import { describeSubscription, formatPrice, priceFor } from "@/features/membership/access";
+import { DiscountNotice } from "./billing-overview";
+import { describeSubscription, formatPrice } from "@/features/membership/access";
+import { discountDetail, type BillingSummary } from "@/features/subscriptions/discounts";
 import { formatDate } from "@/lib/date";
 import type { MembershipPlan, Subscription } from "@/types";
 
@@ -15,6 +17,8 @@ export function SubscriptionStatusBadge({ subscription }: { subscription: Subscr
 interface Props {
   plan: MembershipPlan | undefined;
   subscription: Subscription | undefined;
+  /** Current price, discount and next charge. */
+  billing: BillingSummary;
   scheduledPlan?: MembershipPlan;
   /** What this plan belongs to, e.g. a business name. */
   subjectLabel?: string;
@@ -25,10 +29,11 @@ interface Props {
 }
 
 /** Current plan, status, renewal date and the cancel / resume / undo-downgrade controls. */
-export function SubscriptionSummary({ plan, subscription: sub, scheduledPlan, subjectLabel, onCancel, onResume, onClearScheduled, busy }: Props) {
+export function SubscriptionSummary({ plan, subscription: sub, billing, scheduledPlan, subjectLabel, onCancel, onResume, onClearScheduled, busy }: Props) {
   const paid = !!plan && plan.monthlyPrice > 0;
   const ended = !sub || sub.status === "canceled" || sub.status === "expired";
-  const price = plan && sub ? priceFor(plan, sub.cycle) : 0;
+  const per = sub?.cycle === "annual" ? "year" : "month";
+  const discount = billing.discount;
 
   return (
     <section aria-label="Subscription" className="rounded-lg border bg-card p-5 shadow-card sm:p-6">
@@ -40,13 +45,25 @@ export function SubscriptionSummary({ plan, subscription: sub, scheduledPlan, su
         <SubscriptionStatusBadge subscription={sub} />
       </div>
 
-      <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-3">
+      {billing.discount && <div className="mt-4"><DiscountNotice billing={billing} /></div>}
+
+      <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2 xl:grid-cols-3">
         <div>
-          <dt className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground"><CreditCard className="size-3.5" aria-hidden /> Price</dt>
-          <dd className="mt-1 font-medium">{!paid || ended ? "Free" : `${formatPrice(price)} / ${sub!.cycle === "annual" ? "year" : "month"}`}</dd>
+          <dt className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground"><CreditCard className="size-3.5" aria-hidden /> Regular price</dt>
+          <dd className="mt-1 font-medium">{!paid || ended ? "Free" : `${formatPrice(billing.regular)} / ${per}`}</dd>
         </div>
         <div>
-          <dt className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground"><CalendarClock className="size-3.5" aria-hidden /> {sub?.cancelAtPeriodEnd ? "Access ends" : "Next renewal"}</dt>
+          <dt className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground"><Tag className="size-3.5" aria-hidden /> Discount or promotion</dt>
+          <dd className="mt-1 font-medium">{discount ? <>{discount.label}<span className="block text-xs font-normal text-muted-foreground">{discountDetail(discount)}</span></> : "None"}</dd>
+        </div>
+        <div>
+          <dt className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground"><Wallet className="size-3.5" aria-hidden /> Amount being charged</dt>
+          <dd className="mt-1 font-semibold">
+            {!paid || ended ? "Free" : billing.nextChargeOn ? <>{formatPrice(billing.next)} <span className="font-normal text-muted-foreground">next payment</span>{billing.off > 0 && <s className="ml-1.5 text-xs font-normal text-muted-foreground">{formatPrice(billing.next + billing.off)}</s>}</> : "No further charges"}
+          </dd>
+        </div>
+        <div>
+          <dt className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground"><CalendarClock className="size-3.5" aria-hidden /> {sub?.cancelAtPeriodEnd ? "Access ends" : "Next billing date"}</dt>
           <dd className="mt-1 font-medium">{paid && sub?.renewsOn && !ended ? formatDate(sub.renewsOn) : "—"}</dd>
         </div>
         <div>

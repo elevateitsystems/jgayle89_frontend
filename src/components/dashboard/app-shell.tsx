@@ -19,6 +19,8 @@ export interface ShellNavItem {
   active: boolean;
   /** Opens an existing public page rather than a dashboard page. */
   publicPage?: boolean;
+  /** Short status chip, e.g. "Soon". */
+  tag?: string;
 }
 
 export interface ShellNavGroup {
@@ -76,6 +78,7 @@ function SidebarContent({ groups, navLabel, roleLabel, logoHref, onNavigate }: O
                   >
                     <item.icon className="size-[18px] shrink-0" aria-hidden />
                     <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                    {item.tag && <span className="shrink-0 rounded-full bg-brass-soft px-1.5 py-0.5 text-[10px] font-bold uppercase text-sand-700">{item.tag}</span>}
                     {item.publicPage && (
                       <>
                         <ExternalLink className="size-3.5 shrink-0 opacity-60" aria-hidden />

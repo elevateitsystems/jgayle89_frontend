@@ -7,17 +7,17 @@ import { Hero } from "@/components/home/hero";
 import { MapSection } from "@/components/home/map-section";
 import { MissionSection } from "@/components/home/mission-section";
 import { PromotionsSection } from "@/components/home/promotions-section";
-
+import { IfFeature } from "@/components/features/feature-gate";
 export default function HomePage() {
   return (
     <>
       <Hero />
       <FeaturedBusinesses />
       <CategoriesGrid />
-      <FreebiesSection />
-      <PromotionsSection />
+      <IfFeature feature="freebies"><FreebiesSection /></IfFeature>
+      <IfFeature feature="promotions"><PromotionsSection /></IfFeature>
       <MapSection />
-      <EventsSection />
+      <IfFeature feature="events"><EventsSection /></IfFeature>
       <MissionSection />
       <CtaSection />
     </>

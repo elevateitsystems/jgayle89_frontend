@@ -72,7 +72,7 @@ function MediaPanel({ business }: { business: Business }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
         {pending && (
           <p className="rounded-md border border-brass/40 bg-brass-soft px-3 py-2 text-sm text-sand-700">

@@ -1,6 +1,7 @@
 "use client";
 
 import { AdminBusinessLink } from "@/components/admin/entity-links";
+import { MyRegionsPanel } from "@/components/admin/region-summary";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
@@ -68,7 +69,7 @@ export function DashboardClient() {
     { label: "Badge verification requests", href: "/admin/verification", show: hasPermission(user, "verification.review"), count: badgeRequests.filter((r) => r.status === "pending").length },
     { label: "Advertising to review", href: "/admin/advertising-reviews", show: hasPermission(user, "advertising.review"), count: campaigns.filter((c) => c.status === "pending_review" && familyOf(c.productId) === "advertising").length },
     { label: "Sponsorships to review", href: "/admin/sponsorship-approvals", show: hasPermission(user, "sponsorships.review"), count: campaigns.filter((c) => c.status === "pending_review" && familyOf(c.productId) === "sponsorship").length },
-    { label: "Past-due subscriptions", href: "/admin/subscriptions", show: isAdmin(user), count: subs.filter((s) => s.status === "past_due").length },
+    { label: "Past-due subscriptions", href: "/admin/subscriptions", show: hasPermission(user, "subscriptions.manage"), count: subs.filter((s) => s.status === "past_due").length },
   ].filter((q) => q.show);
   const team = useMemo(
     () => ({
@@ -246,6 +247,8 @@ export function DashboardClient() {
         </Panel>
         )}
       </section>
+
+      <MyRegionsPanel className="mt-6" />
 
       {isAdmin(user) && (
         <section className="mt-6" aria-label="Community and team">

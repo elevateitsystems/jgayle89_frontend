@@ -38,7 +38,7 @@ export function AdProductsAdmin({ family }: { family?: "advertising" | "sponsors
     <>
       <PageHeader title="Sponsorship products" description="Create and price advertising and sponsorship products, control inventory, grant promotional credits and decide what each membership plan includes." />
       <Tabs defaultValue="products">
-        <TabsList className="mb-4 h-auto flex-wrap justify-start gap-1 p-1">
+        <TabsList className="mb-4 !h-auto max-w-full flex-wrap justify-start gap-1 p-1">
           <TabsTrigger value="products" className="h-9 px-4">Products &amp; inventory</TabsTrigger>
           <TabsTrigger value="credits" className="h-9 px-4">Promotional credits</TabsTrigger>
           <TabsTrigger value="plans" className="h-9 px-4">Plan benefits</TabsTrigger>
@@ -148,7 +148,7 @@ function ProductSheet({ open, onOpenChange, product, fixedFamily }: { open: bool
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 sm:max-w-lg">
+      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 data-[side=right]:w-full sm:max-w-lg">
         <SheetHeader className="border-b border-sand-200 p-5"><SheetTitle>{editing ? "Edit product" : "New product"}</SheetTitle><SheetDescription>Prices and slots apply to new campaigns only.</SheetDescription></SheetHeader>
         <form id="product-form" onSubmit={handleSubmit(onSubmit)} noValidate className="flex-1 space-y-5 overflow-y-auto p-5">
           <FormField label="Name" htmlFor="ap-name" error={err.name?.message} required><Input id="ap-name" aria-invalid={!!err.name} aria-describedby={describedBy("ap-name", err.name?.message)} {...register("name")} /></FormField>

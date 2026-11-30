@@ -120,3 +120,51 @@ was bumped to `v4` (`lib/demo-store.ts`) so browsers re-seed.
 * **"Verified Business" for paid plans** is derived from the plan (no assignment record) so it disappears automatically if a plan lapses. Free listings can still earn it through review.
 * Editing a live business offer sends the new version for approval again; the old version stops showing in the meantime.
 * Benefit summaries are prototype text linked to official sources and labelled "Sample summary" until staff mark them verified.
+
+---
+
+# Phase 2 review — frontend only (30 November 2026)
+
+Implements the client's Phase 2 review letter on demo data. **No API, database, Stripe, upload, geocoding or
+authentication work was done.** Storage version is `v5` (`lib/demo-store.ts`), so browsers re-seed; older `v4` keys are
+left in place.
+
+## What changed, by section of the letter
+
+| § | Feature | Where |
+|---|---|---|
+| 1 | Combined member search (category, tier, states, region, registration range, status, badges, DOB), business search, saved searches, CSV export | `features/members/`, `components/admin/{users-table,member-filters,businesses-table,business-filters,saved-searches}.tsx` |
+| 1 | Regional groups (any number of states, optional tiers), teams, assignments, staff "My Regions", regional report | `/admin/regions`, `features/regions/`, `services/region-service.ts`, `components/admin/region-*.tsx` |
+| 1 | Date of birth + birthday opt-in at registration and in profile settings; visible only with `members.view_dob` | `features/members/birthday.ts`, `components/auth/user-type-fields.tsx` |
+| 2 | One badge system for businesses and members; Public / Staff Only / Admin Only; icon upload; clickable public badges | `features/badges/`, `components/badges/` |
+| 3 | Discounts (percent, amount, free months, custom price) with four durations, billing breakdown, adjustment history, sample receipts | `features/subscriptions/`, `services/discount-service.ts`, `components/membership/` |
+| 4 | Feature visibility (Draft / Coming Soon / Published / Disabled), staff roles, per-employee section access | `lib/site-features.ts`, `components/features/`, `/admin/features`, `/admin/staff` |
+| 5–7 | Resources tabs, directory-connected nonprofits and food banks, Near Me (simulated location), media, editable banner | `features/resources/`, `components/resources/`, `/admin/resources` |
+| 8 | Removable filter chips, collapsible mobile filters, clickable admin records | `components/shared/` |
+| 9 | Business Categories mobile layout | `components/admin/categories-manager.tsx` |
+
+New demo staff accounts: `appointments@sitrep.demo` and `sponsorships@sitrep.demo`.
+
+## What the backend must do before any of this is real
+
+* **Privacy:** leave dates of birth and Staff Only / Admin Only badges out of every API response the viewer isn't
+  allowed to see. In this prototype all demo data ships to the browser, so hiding is visual and logical only.
+* **Authorization:** enforce permissions, blocked sections, region assignments and feature statuses server-side
+  (including on direct URL and API access).
+* **Billing:** create coupons / subscription schedules in Stripe, and drive discounts, amounts, receipts and history
+  from webhooks. `features/subscriptions/discounts.ts` only mirrors the arithmetic for display.
+* **Location:** device geolocation permission, ZIP geocoding and distance search. The Resources page simulates the
+  permission prompt and uses a small ZIP table. (The older dashboard Near Me still asks the real browser.)
+* **Media:** upload images to storage and keep URLs; browser storage is small and silently drops large data.
+* **Messaging:** birthday greetings, offers and appreciation messages, honouring the opt-in.
+* **Merchandise:** only a sample catalogue exists, to give the visibility switch something to control.
+
+## Interpretations worth confirming with the client
+
+* Date of birth is optional; no minimum age is enforced.
+* A regional group that names tiers only includes accounts on those tiers.
+* Business members' "state" matches their residence or any of their businesses' states.
+* Only one discount runs per subscription; applying another replaces it.
+* Staff Management and Feature Visibility stay administrator-only; every other admin section can be granted.
+* Switching Sponsorships off also removes sponsorship placements from public pages.
+* The Resources banner uses an existing market photo until an outreach / meal-service photo is supplied.

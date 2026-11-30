@@ -78,7 +78,7 @@ function toProposed(v: Partial<EditRequestFormValues>, sections: EditSection[]):
 export function EditRequestForm({ open, onOpenChange, ...rest }: Props) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 sm:max-w-2xl">
+      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 data-[side=right]:w-full sm:max-w-2xl">
         {/* The body mounts fresh each time the sheet opens, so form state never leaks between requests. */}
         {open && <EditRequestBody onOpenChange={onOpenChange} {...rest} />}
       </SheetContent>

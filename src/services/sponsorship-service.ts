@@ -4,7 +4,7 @@ import { newId } from "@/lib/slug";
 import { businessStore } from "@/services/business-service";
 import { offerStore } from "@/services/offer-service";
 import { adProductStore } from "@/services/ad-service";
-import { requireAdmin, requirePermission, type Requester, type Reviewer } from "@/services/actor";
+import { requirePermission, type Requester, type Reviewer } from "@/services/actor";
 import type { PromotionAssignment, SponsorshipAssignment, SponsorshipRequest, SponsorshipRequestStatus } from "@/types";
 import { promotionAssignments as seedPromotions, sponsorshipAssignments as seedAssignments, sponsorshipRequests as seedRequests } from "@/lib/mock-data/sponsorship";
 
@@ -59,7 +59,7 @@ export const sponsorshipService = {
 
   async assignSponsorship(input: { businessId: string; packageId: string; startDate: string; endDate: string; notes?: string }, admin: Reviewer): Promise<SponsorshipAssignment> {
     await delay(400);
-    requireAdmin(admin, "assign sponsorship packages");
+    requirePermission(admin, "sponsorships.manage", "assign sponsorship packages");
     const b = business(input.businessId);
     const p = adProductStore.getSnapshot().find((product) => product.id === input.packageId && product.family === "sponsorship");
     if (!p) throw new Error("Choose an active sponsorship package.");
@@ -75,7 +75,7 @@ export const sponsorshipService = {
 
   async updateAssignment(id: string, input: Partial<Pick<SponsorshipAssignment, "startDate" | "endDate" | "notes" | "status">>, admin: Reviewer): Promise<SponsorshipAssignment> {
     await delay(300);
-    requireAdmin(admin, "edit sponsorship assignments");
+    requirePermission(admin, "sponsorships.manage", "edit sponsorship assignments");
     const current = sponsorshipAssignmentStore.getSnapshot().find((a) => a.id === id);
     if (!current) throw new Error("Sponsorship assignment not found.");
     const next = { ...current, ...input, updatedAt: now() };
@@ -86,13 +86,13 @@ export const sponsorshipService = {
 
   async removeAssignment(id: string, admin: Reviewer): Promise<void> {
     await delay(250);
-    requireAdmin(admin, "remove sponsorship assignments");
+    requirePermission(admin, "sponsorships.manage", "remove sponsorship assignments");
     sponsorshipAssignmentStore.set(sponsorshipAssignmentStore.getSnapshot().filter((a) => a.id !== id));
   },
 
   async assignPromotion(input: { businessId: string; offerId: string; startDate: string; endDate?: string }, admin: Reviewer): Promise<PromotionAssignment> {
     await delay(350);
-    requireAdmin(admin, "assign promotions");
+    requirePermission(admin, "sponsorships.manage", "assign promotions");
     const b = business(input.businessId);
     const offer = offerStore.getSnapshot().find((o) => o.id === input.offerId);
     if (!offer) throw new Error("Choose an existing promotion.");
@@ -108,7 +108,7 @@ export const sponsorshipService = {
 
   async cancelPromotion(id: string, admin: Reviewer): Promise<void> {
     await delay(250);
-    requireAdmin(admin, "cancel promotion assignments");
+    requirePermission(admin, "sponsorships.manage", "cancel promotion assignments");
     promotionAssignmentStore.set(promotionAssignmentStore.getSnapshot().map((a) => a.id === id ? { ...a, status: "cancelled", updatedAt: now() } : a));
   },
 

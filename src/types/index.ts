@@ -13,6 +13,11 @@ export * from "./services";
 export * from "./places";
 export * from "./audit";
 export * from "./content-categories";
+export * from "./regions";
+export * from "./discounts";
+export * from "./features";
+export * from "./staff";
+export * from "./resources";
 
 export type ListingStatus = "active" | "pending" | "draft";
 export type EventStatus = "published" | "draft";
@@ -125,8 +130,6 @@ export interface GoogleRatingSummary {
 /** Platform-wide settings editable from the admin area. */
 export interface SiteSettings {
   showGoogleRatings: boolean;
-  /** When false, new public sign-ups are blocked; existing accounts still sign in. */
-  registrationOpen: boolean;
   /** Who must approve business offers before they go live. */
   offerApproval: OfferApprovalSettings;
 }
@@ -210,7 +213,22 @@ export type Permission =
   | "offers.manage"
   | "services.manage"
   | "services.discounts"
-  | "appointments.manage";
+  | "appointments.manage"
+  | "regions.manage"
+  | "members.view_dob"
+  | "badges.view_internal"
+  | "badges.view_admin"
+  | "resources.manage"
+  | "plans.manage"
+  | "subscriptions.manage"
+  | "payments.view"
+  | "ad_products.manage"
+  | "campaigns.view"
+  | "sponsorships.manage"
+  | "reports.view"
+  | "business_analytics.view"
+  | "activity.view"
+  | "settings.manage";
 
 export type UserStatus = "active" | "suspended";
 
@@ -230,6 +248,14 @@ export interface AppUser {
   firstResponder?: FirstResponderProfile;
   /** Residence — drives "benefits in your state" and Near Me. */
   location?: MemberLocation;
+  /** Date of birth, "YYYY-MM-DD". Private: only staff with `members.view_dob` may see it. */
+  dob?: string;
+  /** Member agreed to birthday greetings and promotional birthday messages. */
+  birthdayOptIn?: boolean;
+  /** Staff only: the predefined role their permissions came from. */
+  roleId?: string;
+  /** Staff only: admin sections an administrator switched off for this person, whatever their permissions. */
+  blockedSections?: string[];
 }
 
 export interface ProfileLike {
@@ -240,6 +266,8 @@ export interface ProfileLike {
   military?: MilitaryProfile;
   firstResponder?: FirstResponderProfile;
   location?: MemberLocation;
+  dob?: string;
+  birthdayOptIn?: boolean;
 }
 
 /** What is persisted for "who is signed in" — resolved to an AppUser by useSession. */

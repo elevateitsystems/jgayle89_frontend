@@ -94,7 +94,8 @@ export function OwnerEditRequests() {
                 <option value="rejected">Rejected</option>
               </NativeSelect>
             }
-            noMatches={{ onClear: () => setStatus("") }}
+            activeFilters={[...(status ? [{ key: "status", label: `Status: ${status.replace(/_/g, " ")}`, clear: () => setStatus("") }] : [])]}
+        noMatches={{ onClear: () => setStatus("") }}
             empty={{ title: "No edit requests yet", description: "When you want to change your listing, submit a request here.", actionLabel: "New request", onAction: () => setFormOpen(true) }}
           />
         </>

@@ -17,7 +17,7 @@ export const auditStore = createCollectionStore<AuditEntry>("audit-log", seed);
 type Actor = Pick<AppUser, "id" | "name">;
 
 export const auditService = {
-  record(actor: Actor, area: AuditArea, action: string, target: { id: string; name: string }, details?: string) {
+  record(actor: Actor, area: AuditArea, action: string, target: { id: string; name: string }, details?: string, restricted?: AuditEntry["restricted"]) {
     const entry: AuditEntry = {
       id: newId("aud"),
       at: new Date().toISOString(),
@@ -28,6 +28,7 @@ export const auditService = {
       targetId: target.id,
       targetName: target.name,
       details,
+      restricted,
     };
     auditStore.set([entry, ...auditStore.getSnapshot()]);
     return entry;

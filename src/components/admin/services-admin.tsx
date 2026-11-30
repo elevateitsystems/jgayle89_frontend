@@ -46,7 +46,7 @@ export function ServicesAdmin() {
     <>
       <PageHeader title="Services marketplace" description="Individual member services and business services. Coming Soon services are visible to members but can't be bought until activated." />
       <Tabs defaultValue={canServices ? "services" : "promotions"}>
-        <TabsList className="mb-4 h-auto max-w-full flex-wrap justify-start p-1">
+        <TabsList className="mb-4 !h-auto max-w-full flex-wrap justify-start p-1">
           {canServices && <TabsTrigger value="services" className="h-9 px-4">Services</TabsTrigger>}
           <TabsTrigger value="promotions" className="h-9 px-4">Promotions &amp; coupons</TabsTrigger>
           <TabsTrigger value="history" className="h-9 px-4">Change history</TabsTrigger>
@@ -113,6 +113,7 @@ function ServicesTable() {
             <Button onClick={() => setEditing("new")}><Plus /> New service</Button>
           </>
         }
+        activeFilters={[...(audience ? [{ key: "audience", label: audience === "member" ? "Individual members" : "Businesses", clear: () => setAudience("") }] : [])]}
         noMatches={{ onClear: () => setAudience("") }}
         empty={{ title: "No services yet", description: "Create the first service." }}
       />
@@ -164,7 +165,7 @@ function ServiceSheet({ target, onClose }: { target: ServiceListing | "new" | nu
 
   return (
     <Sheet open={!!target} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 sm:max-w-lg">
+      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 data-[side=right]:w-full sm:max-w-lg">
         <SheetHeader className="border-b border-sand-200 p-5"><SheetTitle>{isNew ? "New service" : "Edit service"}</SheetTitle><SheetDescription>Shown in the member or business Services section.</SheetDescription></SheetHeader>
         <form id="service-form" onSubmit={handleSubmit(onSubmit)} noValidate className="flex-1 space-y-5 overflow-y-auto p-5">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -330,7 +331,7 @@ function PromotionSheet({ open, onOpenChange, direct }: { open: boolean; onOpenC
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 sm:max-w-lg">
+      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 data-[side=right]:w-full sm:max-w-lg">
         <SheetHeader className="border-b border-sand-200 p-5"><SheetTitle>{direct ? "New promotion" : "Request a discount"}</SheetTitle><SheetDescription>Promotions don&apos;t stack — buyers get the single best one. Leave tiers or services empty to apply to all.</SheetDescription></SheetHeader>
         <form id="promo-form" onSubmit={handleSubmit(onSubmit)} noValidate className="flex-1 space-y-5 overflow-y-auto p-5">
           <FormField label="Name" htmlFor="pr-name" error={errors.name?.message} required><Input id="pr-name" {...register("name")} /></FormField>

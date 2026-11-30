@@ -4,7 +4,8 @@ import { useId, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "./page-header";
 import { Switch } from "@/components/ui/switch";
-import { useSiteSettings } from "@/hooks/use-settings";
+import { useRegistrationOpen, useSiteSettings } from "@/hooks/use-settings";
+import { isAdmin } from "@/lib/permissions";
 import { settingsService } from "@/services/settings-service";
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { resetAllDemoData } from "@/services/demo-reset";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useSession } from "@/hooks/use-session";
 import { auditService } from "@/services/audit-service";
+import { featureService } from "@/services/feature-service";
 import type { ApprovalRule, OfferApprovalSettings } from "@/types";
 
 const RULE_LABEL: Record<ApprovalRule, string> = {
@@ -22,6 +24,7 @@ const RULE_LABEL: Record<ApprovalRule, string> = {
 
 export function SettingsForm() {
   const settings = useSiteSettings();
+  const registrationOpen = useRegistrationOpen();
   const [saving, setSaving] = useState(false);
   const switchId = useId();
   const regId = useId();
@@ -31,8 +34,8 @@ export function SettingsForm() {
   async function toggleRegistration(next: boolean) {
     setSaving(true);
     try {
-      await settingsService.update({ registrationOpen: next });
-      if (user) auditService.record(user, "settings", next ? "opened registration" : "closed registration", { id: "registration", name: "Public registration" });
+      if (!user) return;
+      await featureService.setRegistrationOpen(next, user);
       toast.success(next ? "Registration is open — new members can sign up." : "Registration is closed. Existing members can still sign in.");
     } catch {
       toast.error("Couldn't save the setting. Please try again.");
@@ -79,7 +82,7 @@ export function SettingsForm() {
               and administrators keep full access. The rest of the website stays open.
             </p>
           </div>
-          <Switch id={regId} checked={settings.registrationOpen} disabled={saving} onCheckedChange={toggleRegistration} aria-label="Allow new account registrations" />
+          <Switch id={regId} checked={registrationOpen} disabled={saving} onCheckedChange={toggleRegistration} aria-label="Allow new account registrations" />
         </div>
       </section>
       <section aria-labelledby="offer-settings-h" className="mb-6 max-w-2xl rounded-lg border bg-card p-5 shadow-card sm:p-6">
@@ -118,13 +121,13 @@ export function SettingsForm() {
           />
         </div>
       </section>
-      <section aria-labelledby="demo-settings-h" className="mt-6 max-w-2xl rounded-lg border bg-card p-5 shadow-card sm:p-6">
+      {isAdmin(user) && <section aria-labelledby="demo-settings-h" className="mt-6 max-w-2xl rounded-lg border bg-card p-5 shadow-card sm:p-6">
         <h2 id="demo-settings-h" className="text-lg font-semibold text-olive-950">Demo data</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Everything you change in this preview — listings, plans, requests, badges, campaigns — is stored in this browser only. Reset to start again from the original sample data.
         </p>
         <Button variant="outline" className="mt-4" onClick={() => setConfirmReset(true)}>Reset demo data</Button>
-      </section>
+      </section>}
       <ConfirmDialog
         open={confirmReset}
         onOpenChange={setConfirmReset}

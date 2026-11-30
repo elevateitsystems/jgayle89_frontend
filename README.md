@@ -4,6 +4,9 @@ Frontend-only prototype of the Mission: SITREP veteran community directory.
 **No backend, database, real auth or payments.** All data is fictional sample data kept in
 `src/data` and persisted to `localStorage` so add / edit / delete demos survive reloads.
 
+> Later updates (membership, business tools and the Phase 2 review) are documented in
+> [docs/membership-and-business-frontend.md](docs/membership-and-business-frontend.md); where this file differs, that one is current.
+
 ## Run locally
 
 ```bash

@@ -27,6 +27,8 @@ import { HiringChip } from "@/components/business/hiring-toggle";
 import { SocialLinksList } from "@/components/business/social-links";
 import { StatusPill } from "@/components/dashboard/status-pill";
 import { useBusinessBadges } from "@/features/badges/hooks";
+import { useFeatureAccess } from "@/hooks/use-features";
+import { canUseFeature } from "@/lib/site-features";
 import { formatDate } from "@/lib/date";
 import { BusinessAvatar } from "@/components/shared/monogram";
 import { DemoNotice } from "@/components/shared/demo-notice";
@@ -57,6 +59,7 @@ export function BusinessDetail({ slug }: { slug: string }) {
   const reviews = useBusinessReviews(b?.id);
   const { google, loading: googleLoading } = useGoogleRating(b);
   const badges = useBusinessBadges(b?.id);
+  const showOffers = canUseFeature(useFeatureAccess("promotions"));
   // Business offers come from the approval workflow (client update §4C): only Published, unexpired offers show.
   const activePromos = useLiveOffers(b?.id);
   // Photos & videos follow the business's plan (client update §4A) — Free shows the profile/logo image only.
@@ -246,7 +249,7 @@ export function BusinessDetail({ slug }: { slug: string }) {
               </section>
             )}
 
-            {activePromos.length > 0 && (
+            {showOffers && activePromos.length > 0 && (
               <section aria-labelledby="offers-h">
                 <h2 id="offers-h" className="text-2xl font-semibold text-olive-950">Offers</h2>
                 <ul className="mt-4 grid gap-3 sm:grid-cols-2">

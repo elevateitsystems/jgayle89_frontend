@@ -6,6 +6,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { cheapestPlanWith, hasFeature } from "@/features/membership/access";
 import { useAllPlans, useResolvedPlan } from "@/features/membership/hooks";
 import { useSession } from "@/hooks/use-session";
+import { useFeatureAccess } from "@/hooks/use-features";
+import { canUseFeature } from "@/lib/site-features";
 import { cn } from "@/lib/utils";
 import type { AppointmentContext } from "@/types";
 
@@ -33,7 +35,8 @@ export function AssistanceButton({ context, className, compact }: { context: App
   const plans = useAllPlans();
   const audience = user?.role === "user" && (user.userType === "veteran" || user.userType === "civilian") ? user.userType : null;
   const plan = useResolvedPlan(audience ?? "veteran", audience ? user?.id : undefined);
-  if (!audience) return null;
+  const booking = useFeatureAccess("appointments");
+  if (!audience || !canUseFeature(booking)) return null;
 
   const featureId = FEATURE[context.kind];
   // Benefit assistance is a Veteran plan feature; civilians simply don't have it.
@@ -49,7 +52,7 @@ export function AssistanceButton({ context, className, compact }: { context: App
 
   const qs = new URLSearchParams({ topic: TOPIC[context.kind], ref: `${context.kind}:${context.id}`, about: context.title });
   return (
-    <Link href={`/dashboard/appointments?${qs}`} className={cn(buttonVariants({ variant: "default", size: compact ? "sm" : "default" }), "h-auto min-h-8 whitespace-normal py-1.5 text-left", className)}>
+    <Link href={`/dashboard/appointments?${qs}`} className={cn(buttonVariants({ variant: "default", size: compact ? "sm" : "default" }), "h-auto min-h-8 max-w-full shrink whitespace-normal py-1.5 text-left", className)}>
       <CalendarClock /> Schedule an Appointment for Assistance
     </Link>
   );

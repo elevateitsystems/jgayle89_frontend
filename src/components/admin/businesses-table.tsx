@@ -4,9 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, ExternalLink, MoreHorizontal, Pencil, Plus, Search, Star, Trash2, ArrowDown, ArrowUp } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { ChevronLeft, ChevronRight, ExternalLink, MoreHorizontal, Pencil, Plus, Star, Trash2, ArrowDown, ArrowUp } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "./page-header";
+import { BusinessFilterPanel } from "./business-filters";
+import { AdminMemberLink } from "./entity-links";
+import { BadgeRow } from "@/components/badges/business-badge";
+import { useBadges } from "@/features/badges/hooks";
+import { appliesToBusiness } from "@/features/badges/rules";
+import { useBusinessRecords, useRegions } from "@/features/members/hooks";
+import { EMPTY_BUSINESS_FILTERS, filterBusinessRecords, type BusinessSearchFilters } from "@/features/members/search";
 import { StatusBadge } from "./status-badge";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
@@ -29,7 +37,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -50,27 +57,27 @@ export function BusinessesTable() {
   const { businesses, loading } = useBusinesses();
   const { categories, categoryName } = useCategories();
   const users = useStore(userStore);
-  const [q, setQ] = useState("");
-  const [status, setStatus] = useState("");
-  const [category, setCategory] = useState("");
+  const records = useBusinessRecords();
+  const groups = useRegions();
+  const badges = useBadges().filter(appliesToBusiness);
+  const params = useSearchParams();
+  // Other admin screens deep-link here, e.g. /admin/businesses?region=…
+  const [filters, setFilters] = useState<BusinessSearchFilters>(() => ({ ...EMPTY_BUSINESS_FILTERS, regionId: params.get("region") ?? "", badges: params.get("badge") ? [params.get("badge")!] : [] }));
   const [page, setPage] = useState(1);
   const [toDelete, setToDelete] = useState<Business | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   const filtered = useMemo(() => {
-    const s = q.toLowerCase().trim();
-    return businesses.filter((b) => {
-      if (status && b.status !== status) return false;
-      if (category && b.category !== category) return false;
-      if (!s) return true;
-      return `${b.name} ${b.city} ${b.state} ${b.email}`.toLowerCase().includes(s);
-    });
-  }, [businesses, q, status, category]);
+    const ids = new Set(filterBusinessRecords(records, filters, { groups }).map((r) => r.id));
+    return businesses.filter((b) => ids.has(b.id));
+  }, [businesses, records, filters, groups]);
+  const tierOf = (id: string) => records.find((r) => r.id === id)?.tier ?? "Free";
+  const replaceFilters = (next: BusinessSearchFilters) => { setFilters(next); setPage(1); };
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
   const rows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
-  const hasFilters = !!(q || status || category);
+  const hasFilters = Object.values(filters).some((v) => (Array.isArray(v) ? v.length > 0 : !!v));
 
   async function confirmDelete() {
     if (!toDelete) return;
@@ -108,36 +115,10 @@ export function BusinessesTable() {
         }
       />
 
-      <div className="rounded-lg border bg-card shadow-card">
-        <div className="grid gap-3 border-b p-4 sm:grid-cols-2 lg:grid-cols-[1fr_180px_220px]">
-          <label className="relative flex items-center sm:col-span-2 lg:col-span-1">
-            <span className="sr-only">Search businesses</span>
-            <Search className="pointer-events-none absolute left-3 size-4 text-olive-600" aria-hidden />
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => {
-                setQ(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Search by name, city or email"
-              className="h-10 w-full rounded-md border border-input bg-white pl-10 pr-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
-            />
-          </label>
-          <NativeSelect aria-label="Filter by status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-            <option value="">All statuses</option>
-            <option value="active">Active</option>
-            <option value="pending">Pending</option>
-            <option value="draft">Draft</option>
-          </NativeSelect>
-          <NativeSelect aria-label="Filter by category" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }}>
-            <option value="">All categories</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </NativeSelect>
-        </div>
+      <BusinessFilterPanel filters={filters} onChange={(patch) => replaceFilters({ ...filters, ...patch })} onReplace={replaceFilters} groups={groups} badges={badges} categories={categories} />
+      <p className="mb-3 text-sm text-muted-foreground" aria-live="polite"><span className="font-semibold text-foreground">{filtered.length}</span> of {businesses.length} listings match</p>
 
+      <div className="rounded-lg border bg-card shadow-card">
         {loading ? (
           <div className="space-y-3 p-4">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -150,7 +131,7 @@ export function BusinessesTable() {
               title="No businesses found"
               description={hasFilters ? "No listings match these filters." : "Add your first business to get started."}
               actionLabel={hasFilters ? "Clear filters" : undefined}
-              onAction={() => { setQ(""); setStatus(""); setCategory(""); }}
+              onAction={() => replaceFilters(EMPTY_BUSINESS_FILTERS)}
             />
           </div>
         ) : (
@@ -170,27 +151,30 @@ export function BusinessesTable() {
               {rows.map((b) => (
                 <TableRow key={b.id}>
                   <TableCell className="pl-4">
+                    <div className="min-w-0">
                     <Link href={`/admin/businesses/${b.id}/edit`} className="flex min-w-0 items-center gap-3">
-                      <span className="relative size-11 shrink-0 overflow-hidden rounded-md bg-sand-200">
+                      <span className="relative size-11 shrink-0 overflow-hidden rounded-md bg-sand-200 max-[399px]:hidden">
                         <Image src={b.coverImage} alt="" fill sizes="44px" className="object-cover" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block max-w-[14rem] truncate font-semibold text-olive-950 hover:underline sm:max-w-xs">{b.name}</span>
-                        <span className="block truncate text-xs text-muted-foreground">{b.city}, {b.state}</span>
+                        <span className="block max-w-[7.5rem] truncate font-semibold text-olive-950 hover:underline min-[400px]:max-w-[9rem] sm:max-w-xs">{b.name}</span>
+                        <span className="block max-w-[7.5rem] truncate text-xs text-muted-foreground min-[400px]:max-w-[9rem] sm:max-w-xs">{b.city}, {b.state} · {tierOf(b.id)}</span>
                       </span>
                     </Link>
+                    <BadgeRow businessId={b.id} max={3} className="mt-1.5 max-w-[7.5rem] min-[400px]:max-w-[11rem] sm:max-w-[18rem]" />
+                    </div>
                   </TableCell>
-                  <TableCell className="hidden md:table-cell">{categoryName(b.category)}</TableCell>
+                  <TableCell className="hidden md:table-cell whitespace-normal">{categoryName(b.category)}</TableCell>
                   <TableCell><StatusBadge status={b.status} /></TableCell>
-                  <TableCell className="hidden lg:table-cell">
+                  <TableCell className="hidden lg:table-cell whitespace-normal">
                     <span className="inline-flex items-center gap-1 tabular-nums">
                       <Star className="size-3.5 fill-brass text-brass" aria-hidden /> {b.rating.toFixed(1)}
                       <span className="text-xs text-muted-foreground">({b.reviewCount})</span>
                     </span>
                   </TableCell>
-                  <TableCell className="hidden xl:table-cell">
+                  <TableCell className="hidden xl:table-cell whitespace-normal">
                     <div className="space-y-2">
-                      <p className="max-w-44 truncate text-xs text-muted-foreground">{b.ownerId ? users.find((u) => u.id === b.ownerId)?.name ?? b.ownerId : "No owner assigned"}</p>
+                      <p className="max-w-44 truncate text-xs text-muted-foreground">{b.ownerId ? <AdminMemberLink userId={b.ownerId} name={users.find((u) => u.id === b.ownerId)?.name} className="font-medium" /> : "No owner assigned"}</p>
                       <div className="flex items-center gap-2">
                         <Switch size="sm" checked={b.featured} onCheckedChange={(v) => setFeatured(b, v)} aria-label={`${b.name} featured`} />
                         <span className="text-xs">Featured</span>
@@ -201,7 +185,7 @@ export function BusinessesTable() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="hidden text-muted-foreground xl:table-cell">{formatDate(b.createdAt)}</TableCell>
+                  <TableCell className="hidden text-muted-foreground xl:table-cell whitespace-normal">{formatDate(b.createdAt)}</TableCell>
                   <TableCell className="pr-4 text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Actions for ${b.name}`} />}>

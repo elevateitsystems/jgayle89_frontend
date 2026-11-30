@@ -18,6 +18,8 @@ import { cn } from "@/lib/utils";
 import { formToProfile, profileToForm } from "@/features/profile/profile";
 import { profileSchema, type ProfileValues } from "@/schemas/auth";
 import { MemberIdentityBadges } from "./member-identity";
+import { MyRegionsPanel } from "@/components/admin/region-summary";
+import { MemberBadgeRow } from "@/components/badges/business-badge";
 import { userService } from "@/services/user-service";
 import type { AppUser } from "@/types";
 
@@ -132,7 +134,7 @@ export function AccountSummary({ user }: { user: AppUser }) {
           <div>
             <dt className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Account type</dt>
             <dd className="mt-0.5">{USER_TYPE_LABEL[user.userType]}{user.branch ? ` · ${user.branch}` : ""}</dd>
-            <dd className="mt-2"><MemberIdentityBadges user={user} /></dd>
+            <dd className="mt-2 space-y-2"><MemberIdentityBadges user={user} />{user.role === "user" && <MemberBadgeRow memberId={user.id} />}</dd>
           </div>
         )}
         <div>
@@ -164,6 +166,7 @@ function AccountPage({ user }: { user: AppUser }) {
 
         <aside className="space-y-5 lg:col-span-5">
           <AccountSummary user={user} />
+          <MyRegionsPanel />
 
           {isBackOffice(user) ? (
             <div className="rounded-lg border bg-card p-5 shadow-card">

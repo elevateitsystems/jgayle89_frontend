@@ -14,6 +14,9 @@ import { stateName } from "@/data/us-states";
 import { usePublicBenefits } from "@/features/benefits/hooks";
 import { buildBenefitIndex, filterBenefits } from "@/lib/benefit-filters";
 import { buttonVariants } from "@/components/ui/button";
+import { useBilling } from "@/features/subscriptions/hooks";
+import { useFeatureAccessMap } from "@/hooks/use-features";
+import { canUseFeature, featureForPath } from "@/lib/site-features";
 import { MEMBER_NAV } from "@/features/dashboard/nav";
 import { limitOf, formatPrice, priceFor } from "@/features/membership/access";
 import { useAllPlans, useResolvedPlan, useSubscriptionFor } from "@/features/membership/hooks";
@@ -22,7 +25,7 @@ import { useStore } from "@/hooks/use-store";
 import { daysFromToday, formatDate, formatTime, isUpcoming } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { appointmentStore, appointmentsInMonth, savedStore } from "@/services/member-service";
-import type { AppUser } from "@/types";
+import type { AppUser, FeatureKey } from "@/types";
 
 const FEATURES: { id: string; label: string; audiences: string[] }[] = [
   { id: "saved_businesses", label: "Larger saved list", audiences: ["veteran", "civilian"] },
@@ -40,6 +43,7 @@ export function MemberOverview({ user }: { user: AppUser }) {
   const plan = useResolvedPlan(audience, user.id);
   const plans = useAllPlans();
   const sub = useSubscriptionFor(audience, user.id);
+  const billing = useBilling()(sub);
   const saved = useStore(savedStore);
   const appts = useStore(appointmentStore);
   const { events, loading } = usePublishedEvents();
@@ -56,7 +60,12 @@ export function MemberOverview({ user }: { user: AppUser }) {
     () => (audience === "veteran" ? filterBenefits(buildBenefitIndex(catalogue, stateName), { q: "", state: homeState, category: "" }).slice(0, 5) : []),
     [audience, catalogue, homeState],
   );
-  const quickLinks = MEMBER_NAV[audience].filter((i) => i.href !== "/dashboard" && i.href !== "/dashboard/settings");
+  const feature = useFeatureAccessMap();
+  const usable = (key: FeatureKey) => canUseFeature(feature(key));
+  const quickLinks = MEMBER_NAV[audience].filter((i) => {
+    const key = featureForPath(i.href);
+    return i.href !== "/dashboard" && i.href !== "/dashboard/settings" && (!key || usable(key));
+  });
 
   return (
     <>
@@ -68,14 +77,14 @@ export function MemberOverview({ user }: { user: AppUser }) {
       <MemberIdentityBadges user={user} className="-mt-2 mb-6" />
 
       <section aria-label="At a glance" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Membership" value={plan?.name ?? "Free"} hint={sub?.renewsOn && sub.status !== "canceled" ? `Renews ${formatDate(sub.renewsOn)}` : "No renewal — free plan"} icon={ShieldCheck} href="/dashboard/membership" />
+        <StatCard label="Membership" value={plan?.name ?? "Free"} hint={billing.nextChargeOn ? `${formatPrice(billing.next)} due ${formatDate(billing.nextChargeOn)}${billing.off > 0 ? ` · ${billing.discount?.label}` : ""}` : sub?.renewsOn && sub.status !== "canceled" ? `Renews ${formatDate(sub.renewsOn)}` : "No renewal — free plan"} icon={ShieldCheck} href="/dashboard/membership" />
         <StatCard label="Saved businesses" value={savedLimit === null ? savedCount : `${savedCount} / ${savedLimit}`} hint="Bookmarked from the directory" icon={Bookmark} href="/dashboard/saved" />
         {audience === "veteran" ? (
-          <StatCard label="Appointments this month" value={apptLimit === null ? apptUsed : `${apptUsed} / ${apptLimit}`} hint="Advisor sessions" icon={CalendarClock} href="/dashboard/appointments" />
+          usable("appointments") && <StatCard label="Appointments this month" value={apptLimit === null ? apptUsed : `${apptUsed} / ${apptLimit}`} hint="Advisor sessions" icon={CalendarClock} href="/dashboard/appointments" />
         ) : (
           <StatCard label="Community resources" value="Free" hint="Always available — no plan needed" icon={ShieldCheck} href="/dashboard/community" />
         )}
-        <StatCard label="Upcoming events" value={upcoming.length} hint="Next 3 shown below" icon={CalendarDays} loading={loading} href="/events" />
+        {usable("events") && <StatCard label="Upcoming events" value={upcoming.length} hint="Next 3 shown below" icon={CalendarDays} loading={loading} href="/events" />}
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
@@ -89,7 +98,7 @@ export function MemberOverview({ user }: { user: AppUser }) {
           <p className="mt-3 text-xs text-muted-foreground">Business search and essential community resources are always free.</p>
         </Panel>
 
-        <Panel title="Upcoming events" action={<PanelLink href="/events">All events</PanelLink>} className="lg:col-span-2">
+        {usable("events") && <Panel title="Upcoming events" action={<PanelLink href="/events">All events</PanelLink>} className="lg:col-span-2">
           {upcoming.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">No upcoming events right now.</p>
           ) : (
@@ -105,10 +114,10 @@ export function MemberOverview({ user }: { user: AppUser }) {
               ))}
             </ul>
           )}
-        </Panel>
+        </Panel>}
       </div>
 
-      {audience === "veteran" && (
+      {audience === "veteran" && usable("benefits") && (
         <Panel
           title={homeState ? `Benefits Available in Your State · ${stateName(homeState)}` : "Benefits available to you"}
           subtitle={homeState ? `${stateName(homeState)} programs first, then federal programs` : "Add your state in Account Settings to see your state's programs first"}

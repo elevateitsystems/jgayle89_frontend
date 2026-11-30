@@ -11,7 +11,12 @@ export type AuditArea =
   | "settings"
   | "businesses"
   | "appointments"
-  | "orders";
+  | "orders"
+  | "regions"
+  | "features"
+  | "staff"
+  | "subscriptions"
+  | "resources";
 
 export interface AuditEntry {
   id: string;
@@ -23,4 +28,6 @@ export interface AuditEntry {
   targetId: string;
   targetName: string;
   details?: string;
+  /** Set for entries about internal badges, so the change history doesn't reveal them. */
+  restricted?: "staff" | "admin";
 }

@@ -33,15 +33,13 @@ export function BusinessCard({ business: b, variant = "grid", active, priority, 
   const list = variant === "list";
 
   return (
-    <Link
-      href={`/directory/${b.slug}`}
+    // The title link is stretched over the whole card; badges sit above it so each can be clicked on its own.
+    <article
       onMouseEnter={() => onHover?.(b.id)}
       onMouseLeave={() => onHover?.(null)}
-      onFocus={() => onHover?.(b.id)}
-      onBlur={() => onHover?.(null)}
       className={cn(
-        "group flex h-full overflow-hidden rounded-lg border bg-card shadow-card transition-all duration-200",
-        "hover:-translate-y-0.5 hover:border-olive-300 hover:shadow-lift focus-visible:-translate-y-0.5",
+        "group relative flex h-full overflow-hidden rounded-lg border bg-card shadow-card transition-all duration-200",
+        "hover:-translate-y-0.5 hover:border-olive-300 hover:shadow-lift has-[>div>div>h3>a:focus-visible]:ring-2 has-[>div>div>h3>a:focus-visible]:ring-olive-500",
         active && "border-olive-500 shadow-lift ring-1 ring-olive-500",
         list ? "flex-col sm:flex-row" : "flex-col",
       )}
@@ -86,7 +84,9 @@ export function BusinessCard({ business: b, variant = "grid", active, priority, 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-lg font-semibold leading-snug text-olive-950 transition-colors group-hover:text-olive-700 sm:text-xl">
-            {b.name}
+            <Link href={`/directory/${b.slug}`} onFocus={() => onHover?.(b.id)} onBlur={() => onHover?.(null)} className="after:absolute after:inset-0 focus-visible:outline-none">
+              {b.name}
+            </Link>
           </h3>
         </div>
         <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -107,7 +107,7 @@ export function BusinessCard({ business: b, variant = "grid", active, priority, 
           </span>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }
 

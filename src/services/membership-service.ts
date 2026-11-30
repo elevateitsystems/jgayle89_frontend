@@ -5,7 +5,9 @@ import { daysFromToday } from "@/lib/date";
 import { newId } from "@/lib/slug";
 import { featuresFor } from "@/lib/mock-data/membership";
 import { findSubscription, freePlan, plansFor } from "@/features/membership/access";
-import type { BillingCycle, Invoice, MembershipPlan, PlanAudience, PlanFeatureValue, Subscription, SubscriptionStatus } from "@/types";
+import { requirePermission } from "@/services/actor";
+import { endDiscounts, recordAdjustment } from "@/services/discount-service";
+import type { AppUser, BillingCycle, Invoice, MembershipPlan, PlanAudience, PlanFeatureValue, Subscription, SubscriptionStatus } from "@/types";
 
 /**
  * Membership data-access layer (demo implementation).
@@ -130,9 +132,13 @@ function patchSub(id: string, changes: Partial<Subscription>) {
 }
 
 /** Who is acting. Mirrors what the API will derive from the auth token. */
-export interface Actor {
-  id: string;
-  role: "admin" | "staff" | "user";
+export type Actor = Pick<AppUser, "id" | "role"> & Partial<Pick<AppUser, "name" | "permissions">>;
+
+/** Back-office actions need "Manage subscriptions"; the full signed-in user is passed in. */
+function asManager(actor: Actor, action: string) {
+  const manager = { id: actor.id, role: actor.role, name: actor.name ?? "Staff", permissions: actor.permissions ?? [] };
+  requirePermission(manager, "subscriptions.manage", action);
+  return manager;
 }
 
 function assertCanManage(sub: Subscription, actor: Actor) {
@@ -188,7 +194,7 @@ export const subscriptionService = {
    */
   async adminAssign(input: { audience: PlanAudience; subjectId: string; ownerId: string; planId: string; cycle: BillingCycle; status?: SubscriptionStatus }, actor: Actor): Promise<Subscription> {
     await delay(450);
-    if (actor.role !== "admin") throw new Error("Only administrators can assign plans.");
+    const manager = asManager(actor, "assign plans");
     const plan = plansNow().find((p) => p.id === input.planId);
     if (!plan || plan.audience !== input.audience) throw new Error("That plan isn't available for this account.");
     const existing = findSubscription(subscriptionStore.getSnapshot(), input.audience, input.subjectId);
@@ -197,18 +203,28 @@ export const subscriptionService = {
       planId: input.planId, cycle: input.cycle, status: input.status ?? "active", renewsOn,
       cancelAtPeriodEnd: false, scheduledPlanId: null, canceledOn: undefined,
     };
-    if (existing) return patchSub(existing.id, changes);
+    if (existing) {
+      // Moving to a free plan ends any discount; there is nothing left to discount.
+      if (plan.monthlyPrice === 0) endDiscounts(existing.id, "removed", manager);
+      recordAdjustment(existing.id, "plan_changed", `Plan set to ${plan.name} (${input.cycle}) without payment`, manager);
+      return patchSub(existing.id, changes);
+    }
     const sub: Subscription = {
       id: newId("sub"), audience: input.audience, subjectId: input.subjectId, ownerId: input.ownerId,
       startedOn: daysFromToday(0), ...(changes as Required<Pick<Subscription, "planId" | "cycle" | "status" | "renewsOn" | "cancelAtPeriodEnd" | "scheduledPlanId">>),
     };
     subscriptionStore.set([...subscriptionStore.getSnapshot(), sub]);
+    recordAdjustment(sub.id, "plan_changed", `Assigned ${plan.name} (${input.cycle}) without payment`, manager);
     return sub;
   },
 
   async adminSetStatus(subId: string, status: SubscriptionStatus, actor: Actor): Promise<Subscription> {
     await delay(300);
-    if (actor.role !== "admin") throw new Error("Only administrators can change subscription status.");
+    const manager = asManager(actor, "change subscription status");
+    if (status === "canceled") {
+      endDiscounts(subId, "removed", manager);
+      recordAdjustment(subId, "canceled", "Subscription canceled", manager);
+    }
     return patchSub(subId, { status, ...(status === "canceled" ? { canceledOn: daysFromToday(0), renewsOn: null } : {}) });
   },
 

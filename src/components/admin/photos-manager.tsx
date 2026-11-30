@@ -85,7 +85,7 @@ export function PhotosManager() {
 function PhotosSheet({ business, onClose }: { business: Business | null; onClose: () => void }) {
   return (
     <Sheet open={!!business} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 sm:max-w-lg">
+      <SheetContent side="right" className="w-full gap-0 bg-sand-50 p-0 data-[side=right]:w-full sm:max-w-lg">
         {/* Keyed so the form state resets for each business without an effect. */}
         {business && <PhotosForm key={business.id} business={business} onClose={onClose} />}
       </SheetContent>
@@ -121,7 +121,7 @@ function PhotosForm({ business, onClose }: { business: Business; onClose: () => 
   return (
     <>
       <SheetHeader className="border-b border-sand-200 p-5">
-        <SheetTitle>{business.name}</SheetTitle>
+        <SheetTitle><AdminBusinessLink businessId={business.id} name={business.name} /></SheetTitle>
         <SheetDescription>Profile/logo, cover, gallery and videos — within the limits of this business&apos;s plan.</SheetDescription>
       </SheetHeader>
       <div className="flex-1 space-y-6 overflow-y-auto p-5">
