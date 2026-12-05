@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Create an account" };
 
 export default function RegisterPage() {
   return (
-    <AuthShell title="Join the community" subtitle="Create a free account to list your business and RSVP to events." footer={<RegisterFooter />}>
+    <AuthShell title="Join the community" subtitle="Create a free account to save businesses, choose a membership and manage your profile." footer={<RegisterFooter />}>
       <RegisterForm />
     </AuthShell>
   );

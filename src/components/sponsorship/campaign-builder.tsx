@@ -27,7 +27,7 @@ import { formatPrice } from "@/features/membership/access";
 import { useCategories } from "@/hooks/use-categories";
 import { usePublishedEvents } from "@/hooks/use-events";
 import { useSession } from "@/hooks/use-session";
-import { daysFromToday, formatDate } from "@/lib/date";
+import { daysFromToday, formatDate, localDaysFromToday } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { campaignSchemaFor, type CampaignFormValues } from "@/schemas/campaign";
 import { adService } from "@/services/ad-service";
@@ -55,7 +55,14 @@ export function CampaignBuilder() {
     );
   }
   if (product.family === "sponsorship") {
-    return <EmptyState title="Sponsorships are arranged with staff" description="Business owners cannot create or purchase sponsorship campaigns directly. Use the Sponsorships dashboard to request a conversation with Mission: SITREP staff." />;
+    return (
+      <>
+        <PageHeader title="Sponsorships are arranged with staff" description="Business owners can't create or purchase sponsorship campaigns directly." />
+        <EmptyState title="Talk to our team" description="Open Sponsorships and choose “Speak with staff” to tell us what you have in mind.">
+          <Link href="/dashboard/sponsorships" className={cn(buttonVariants(), "mt-6")}>Go to Sponsorships</Link>
+        </EmptyState>
+      </>
+    );
   }
   return <BuilderForm key={editing?.id ?? product.id} product={product} businesses={businesses} editing={editing} />;
 }
@@ -69,7 +76,7 @@ function BuilderForm({ product, businesses, editing }: { product: AdProduct; bus
   const resources = useMemo(() => resourceService.byKinds(["community", "career"]), []);
   const schema = useMemo(() => campaignSchemaFor(product), [product]);
   const [done, setDone] = useState<AdCampaign | null>(null);
-  const earliest = daysFromToday(2);
+  const earliest = localDaysFromToday(2);
 
   const {
     register, control, handleSubmit, setValue,

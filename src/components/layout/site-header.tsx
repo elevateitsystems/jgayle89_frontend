@@ -47,7 +47,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-sand-200 bg-sand-50/90 backdrop-blur supports-[backdrop-filter]:bg-sand-50/80">
       <div className="hidden bg-olive-900 text-olive-100 sm:block">
         <p className="container-page flex h-8 items-center justify-center text-xs tracking-wide">
-          Phase 1 preview · All listings, events and ratings are fictional sample data
+          Preview · All listings, events and ratings are fictional sample data
         </p>
       </div>
 

@@ -1,7 +1,8 @@
 import { createCollectionStore, delay } from "@/lib/demo-store";
-import { daysFromToday } from "@/lib/date";
+import { daysFromToday, localTodayISO } from "@/lib/date";
 import { appointments as seedAppointments } from "@/lib/mock-data/appointments";
 import { newId } from "@/lib/slug";
+import { APPOINTMENT_HOURS, withinAppointmentHours } from "@/schemas/member";
 import { requirePermission, type Reviewer } from "@/services/actor";
 import { auditService } from "@/services/audit-service";
 import type { Appointment, AppointmentContext, AppointmentMode, AppointmentStatus, SavedBusiness } from "@/types";
@@ -59,7 +60,8 @@ export function appointmentsInMonth(list: Appointment[], userId: string, month: 
 export const appointmentService = {
   async request(userId: string, input: AppointmentInput, limit: number | null): Promise<Appointment> {
     await delay(500);
-    if (input.date < daysFromToday(0)) throw new Error("Choose a date in the future.");
+    if (input.date < localTodayISO()) throw new Error("Choose a date in the future.");
+    if (!withinAppointmentHours(input.time)) throw new Error(`Choose a time between ${APPOINTMENT_HOURS.label}.`);
     const all = appointmentStore.getSnapshot();
     const used = appointmentsInMonth(all, userId, monthKey(input.date));
     if (limit !== null && used >= limit) throw new Error(`Your plan includes ${limit} appointment${limit === 1 ? "" : "s"} per month and that month is full.`);

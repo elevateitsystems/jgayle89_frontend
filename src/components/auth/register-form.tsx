@@ -80,7 +80,7 @@ function OpenRegisterForm({ testMode }: { testMode?: boolean }) {
     try {
       const user = await authService.register({ ...formToProfile(v), email: v.email });
       toast.success(`Welcome to the community, ${user.name.split(" ")[0]}!`, { description: "Your demo account is ready." });
-      router.push("/directory");
+      router.push("/dashboard");
     } catch (e) {
       const message = e instanceof Error ? e.message : "Something went wrong.";
       setFormError(message);
@@ -130,11 +130,15 @@ function OpenRegisterForm({ testMode }: { testMode?: boolean }) {
           render={({ field }) => (
             <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-snug">
               <Checkbox className="mt-0.5" checked={field.value} onCheckedChange={(v) => field.onChange(!!v)} aria-invalid={!!errors.terms} />
-              <span>I understand this is a demo and no real account is created.</span>
+              <span>I understand this is a preview and no real account is created.</span>
             </label>
           )}
         />
         {errors.terms && <p role="alert" className="mt-1.5 text-xs font-medium text-destructive">{errors.terms.message}</p>}
+        <p className="mt-2 text-xs text-muted-foreground">
+          Read our draft <Link href="/terms" target="_blank" className="font-semibold text-olive-700 underline underline-offset-2">Terms</Link> and{" "}
+          <Link href="/privacy" target="_blank" className="font-semibold text-olive-700 underline underline-offset-2">Privacy Policy</Link>.
+        </p>
       </div>
 
       <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
@@ -146,7 +150,6 @@ function OpenRegisterForm({ testMode }: { testMode?: boolean }) {
           "Create account"
         )}
       </Button>
-      <p className="text-center text-xs text-muted-foreground">Tip: an email starting with <code className="font-semibold">taken@</code> shows the error state.</p>
     </form>
   );
 }

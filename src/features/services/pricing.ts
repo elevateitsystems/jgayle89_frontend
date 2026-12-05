@@ -106,3 +106,13 @@ export function describePromotion(p: Pick<ServicePromotion, "kind" | "value">): 
       return `Member price ${usd(p.value)}`;
   }
 }
+
+/** An order for the same thing that is still waiting for payment, so a retry updates it instead of piling up. */
+export function findOpenOrder<T extends { serviceId: string; buyerId: string; businessId?: string; status: string; paymentStatus: string }>(
+  orders: T[],
+  match: { serviceId: string; buyerId: string; businessId?: string },
+): T | undefined {
+  return orders.find(
+    (o) => o.serviceId === match.serviceId && o.buyerId === match.buyerId && (o.businessId ?? "") === (match.businessId ?? "") && o.status === "pending" && o.paymentStatus === "awaiting_payment",
+  );
+}

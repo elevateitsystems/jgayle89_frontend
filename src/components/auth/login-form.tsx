@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Info, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -11,7 +11,6 @@ import { ForgotPasswordDialog } from "./forgot-password-dialog";
 import { IfRegistrationOpen } from "./registration-gate";
 import { PasswordInput } from "./password-input";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { FormField, describedBy } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { demoAccounts, DEMO_PASSWORD_HINT } from "@/data/users";
@@ -26,13 +25,12 @@ export function LoginForm() {
   const [forgotOpen, setForgotOpen] = useState(false);
   const {
     register,
-    control,
     handleSubmit,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "", remember: true },
+    defaultValues: { email: "", password: "" },
   });
 
   async function onSubmit(values: LoginValues) {
@@ -94,17 +92,6 @@ export function LoginForm() {
           />
         </FormField>
 
-        <Controller
-          control={control}
-          name="remember"
-          render={({ field }) => (
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-              <Checkbox checked={field.value} onCheckedChange={(v) => field.onChange(!!v)} />
-              Remember me on this device
-            </label>
-          )}
-        />
-
         <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
           {isSubmitting ? (
             <>
@@ -119,11 +106,10 @@ export function LoginForm() {
           <p className="flex items-start gap-2">
             <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             <span>
-              Demo only. Pick an account to try each access level — the password isn&apos;t checked (8+ characters required).
-              Try <code className="font-semibold">fail@demo.com</code> to preview the error state.
+              Preview sign-in: pick an account to try each access level. Passwords aren&apos;t checked yet (8+ characters required).
             </span>
           </p>
-          <ul className="mt-2.5 grid gap-1.5 sm:grid-cols-2" aria-label="Demo accounts">
+          <ul className="mt-2.5 grid gap-1.5 sm:grid-cols-2" aria-label="Preview accounts">
             {demoAccounts.map((a) => (
               <li key={a.email}>
                 <button

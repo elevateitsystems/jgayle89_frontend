@@ -2,22 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { DirectorySearch } from "./directory-search";
-import { categories } from "@/data/categories";
-import { businesses } from "@/data/businesses";
-import { events } from "@/data/events";
+import { HeroStats } from "./hero-stats";
 
 const popular = ["Coffee", "Construction", "Fitness", "Legal", "Real estate"];
 
-/** The events figure disappears with the Events feature. */
-function HeroStat({ events, children }: { events: boolean; children: React.ReactNode }) {
-  const stat = <div>{children}</div>;
-  return events ? <IfFeature feature="events">{stat}</IfFeature> : stat;
-}
-import { IfFeature } from "@/components/features/feature-gate";
 export function Hero() {
-  const activeCount = businesses.filter((b) => b.status === "active").length;
-  const eventCount = events.filter((e) => e.status === "published").length;
-
   return (
     <section className="relative isolate overflow-hidden bg-olive-950 text-white">
       <div className="topo-bg absolute inset-0 -z-10 opacity-[0.16]" aria-hidden />
@@ -25,8 +14,7 @@ export function Hero() {
 
       <div className="container-page grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-12 lg:py-28">
         <div className="lg:col-span-7">
-          
-          <h1 className="mt-6 text-[2.5rem] font-semibold leading-[1.05] text-white sm:text-6xl lg:text-[4.25rem]">
+          <h1 className="text-[2.5rem] font-semibold leading-[1.05] text-white sm:text-6xl lg:text-[4.25rem]">
             Find veteran-owned businesses <span className="text-sand-300">you can stand behind.</span>
           </h1>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-olive-100/85 sm:text-lg">
@@ -49,18 +37,7 @@ export function Hero() {
             ))}
           </div>
 
-          <dl className="mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-olive-800 pt-6">
-            {[
-              [`${activeCount}`, "Sample listings"],
-              [`${categories.length}`, "Categories"],
-              [`${eventCount - 1}+`, "Upcoming events"],
-            ].map(([v, l]) => (
-              <HeroStat key={l} events={l === "Upcoming events"}>
-                <dt className="text-xs uppercase tracking-wider text-olive-300">{l}</dt>
-                <dd className="mt-1 font-heading text-3xl font-semibold text-white">{v}</dd>
-              </HeroStat>
-            ))}
-          </dl>
+          <HeroStats />
 
           {/* Smaller screens don't get the photo collage, so show a single banner instead. */}
           <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-lg lg:hidden" aria-hidden>

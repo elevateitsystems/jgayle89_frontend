@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { IfRegistrationOpen } from "@/components/auth/registration-gate";
-import { ArrowRight } from "lucide-react";
+import { Mail } from "lucide-react";
+import { siteConfig } from "@/config/site";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -18,15 +18,12 @@ export function CtaSection() {
             Own a business? Put it on the map.
           </h2>
           <p className="mt-4 text-base text-olive-100/85 sm:text-lg">
-            Create a free account to get listed, share your events, and be found by customers who want to support veteran-owned
-            businesses.
+            Listings are set up with our team. Get in touch to add your veteran-owned or veteran-friendly business to the directory.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <IfRegistrationOpen>
-            <Link href="/register" className={cn(buttonVariants({ variant: "light", size: "lg" }))}>
-              Create a free account <ArrowRight />
-            </Link>
-            </IfRegistrationOpen>
+            <a href={`mailto:${siteConfig.contact.email}?subject=${encodeURIComponent("List my business")}`} className={cn(buttonVariants({ variant: "light", size: "lg" }))}>
+              <Mail /> Contact us to get listed
+            </a>
             <Link
               href="/directory"
               className={cn(

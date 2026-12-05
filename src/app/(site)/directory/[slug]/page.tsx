@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: PageProps<"/directory/[slug]"
   const b = businesses.find((x) => x.slug === slug);
   return b
     ? { title: b.name, description: `${b.tagline} Sample listing in ${b.city}, ${b.state}.` }
-    : { title: "Business" };
+    : { title: "Business", robots: { index: false } };
 }
 
 export default async function BusinessPage({ params }: PageProps<"/directory/[slug]">) {

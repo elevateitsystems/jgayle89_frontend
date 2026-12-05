@@ -7,7 +7,7 @@ import type { CommunityEvent } from "@/types";
 
 export function useEvents() {
   const all = useStore(eventStore);
-  const loading = useSimulatedLoading();
+  const loading = useSimulatedLoading(450, { dateRelative: true });
   return { events: all, loading };
 }
 

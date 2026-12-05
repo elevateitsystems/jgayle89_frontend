@@ -7,7 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFeatureAccess, useFeatureStatuses } from "@/hooks/use-features";
 import { useHydrated } from "@/hooks/use-store";
-import { FEATURES, FEATURE_STATUS_LABEL, canUseFeature } from "@/lib/site-features";
+import { DEFAULT_FEATURE_STATUSES, FEATURES, FEATURE_STATUS_LABEL, canUseFeature } from "@/lib/site-features";
 import { cn } from "@/lib/utils";
 import type { FeatureKey } from "@/types";
 
@@ -53,13 +53,24 @@ function PreviewBanner({ feature, asVisitor, onToggle }: { feature: FeatureKey; 
  * Page-level gate. Published → the page. Otherwise visitors get a "coming soon" or "unavailable" screen and
  * administrators get the page with a preview banner.
  */
-export function FeatureGate({ feature, children }: { feature: FeatureKey; children: React.ReactNode }) {
+export function FeatureGate({ feature, children, serverRender }: {
+  feature: FeatureKey;
+  children: React.ReactNode;
+  /**
+   * Include the page in the server HTML when the feature is published by default (SEO). Only for pages whose first
+   * render doesn't depend on today's date. A status changed in this browser is applied as soon as the page hydrates.
+   */
+  serverRender?: boolean;
+}) {
   const access = useFeatureAccess(feature);
   const status = useFeatureStatuses()[feature];
   const hydrated = useHydrated();
   const [asVisitor, setAsVisitor] = useState(false);
   // The saved status lives in the browser, so decide only after hydration to avoid flashing a disabled page.
-  if (!hydrated) return <div className="container-page py-16" aria-busy="true" aria-label="Loading page"><Skeleton className="h-64 w-full" /></div>;
+  if (!hydrated) {
+    if (serverRender && DEFAULT_FEATURE_STATUSES[feature] === "published") return <>{children}</>;
+    return <div className="container-page py-16" aria-busy="true" aria-label="Loading page"><Skeleton className="h-64 w-full" /></div>;
+  }
   if (access === "hidden") return <UnavailableNotice />;
   if (access === "coming_soon") return <ComingSoonNotice feature={feature} />;
   if (access === "preview") {

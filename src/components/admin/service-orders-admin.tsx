@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { AdminBusinessLink, AdminMemberLink } from "./entity-links";
 import { PageHeader } from "./page-header";
+import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
 import { DataTable, type Column } from "@/components/dashboard/data-table";
 import { StatusPill } from "@/components/dashboard/status-pill";
 import { ORDER_STATUS, PAYMENT_STATUS } from "@/components/services/services-catalog";
@@ -25,6 +26,8 @@ export function ServiceOrdersAdmin() {
   const users = useStore(userStore);
   const staff = useMemo(() => users.filter((u) => isBackOffice(u) && u.status === "active"), [users]);
   const [status, setStatus] = useState("");
+  /** Starting or finishing work on an unpaid order needs an explicit second step. */
+  const [unpaid, setUnpaid] = useState<{ order: ServiceOrder; next: ServiceOrderStatus } | null>(null);
   const rows = useMemo(() => orders.filter((o) => !status || o.status === status), [orders, status]);
 
   async function update(o: ServiceOrder, patch: Parameters<typeof marketplaceService.updateOrder>[1], ok: string) {
@@ -45,7 +48,11 @@ export function ServiceOrdersAdmin() {
     {
       id: "status", header: "Status", sort: (o) => o.status,
       cell: (o) => (
-        <NativeSelect aria-label={`Status of ${o.serviceName} for ${o.buyerName}`} value={o.status} onChange={(e) => update(o, { status: e.target.value as ServiceOrderStatus }, "Status updated")} className="h-8 w-36 text-xs">
+        <NativeSelect aria-label={`Status of ${o.serviceName} for ${o.buyerName}`} value={o.status} onChange={(e) => {
+          const next = e.target.value as ServiceOrderStatus;
+          if (o.paymentStatus === "awaiting_payment" && (next === "in_progress" || next === "completed")) setUnpaid({ order: o, next });
+          else update(o, { status: next }, "Status updated");
+        }} className="h-8 w-36 text-xs">
           {(Object.keys(ORDER_STATUS) as ServiceOrderStatus[]).map((s) => <option key={s} value={s}>{ORDER_STATUS[s].label}</option>)}
         </NativeSelect>
       ),
@@ -85,6 +92,16 @@ export function ServiceOrdersAdmin() {
         activeFilters={[...(status ? [{ key: "status", label: ORDER_STATUS[status as ServiceOrderStatus]?.label ?? status, clear: () => setStatus("") }] : [])]}
         noMatches={{ onClear: () => setStatus("") }}
         empty={{ title: "No orders yet", description: "Purchases appear here as soon as they're made." }}
+      />
+      <ConfirmDialog
+        open={!!unpaid}
+        onOpenChange={(open) => !open && setUnpaid(null)}
+        title="This order hasn't been paid"
+        description={unpaid ? `${unpaid.order.buyerName}'s order for ${unpaid.order.serviceName} is still awaiting payment. Mark it “${ORDER_STATUS[unpaid.next].label}” anyway?` : ""}
+        confirmLabel="Mark anyway"
+        busyLabel="Updating…"
+        successMessage="Status updated"
+        onConfirm={async () => { if (unpaid && user) await marketplaceService.updateOrder(unpaid.order.id, { status: unpaid.next }, user); }}
       />
     </>
   );

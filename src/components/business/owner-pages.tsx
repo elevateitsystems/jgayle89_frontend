@@ -104,7 +104,7 @@ function SectionEditor({ business, sections, label }: { business: Business; sect
 export function SocialLinksPage() {
   return (
     <>
-      <PageHeader title="Social media links" description="Facebook, Instagram, LinkedIn, YouTube and other websites shown on your public profile. Changes are reviewed by staff." />
+      <PageHeader title="Social media links" description="Facebook, Instagram, LinkedIn, TikTok, YouTube, X and other websites shown on your public profile. Changes are reviewed by staff." />
       <ForSelectedBusiness>
         {(b) => <SocialLinksPanel key={b.id} business={b} />}
       </ForSelectedBusiness>

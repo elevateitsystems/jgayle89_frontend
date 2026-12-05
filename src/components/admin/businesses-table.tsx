@@ -55,6 +55,8 @@ export function BusinessesTable() {
   const viewer = useSession();
   const router = useRouter();
   const { businesses, loading } = useBusinesses();
+  /** Same ordering as businessService.moveFeatured, so the end-of-list arrows can be disabled. */
+  const featuredIds = useMemo(() => businesses.filter((b) => b.featured).sort((a, b) => (a.featuredOrder ?? 9999) - (b.featuredOrder ?? 9999)).map((b) => b.id), [businesses]);
   const { categories, categoryName } = useCategories();
   const users = useStore(userStore);
   const records = useBusinessRecords();
@@ -150,18 +152,18 @@ export function BusinessesTable() {
             <TableBody>
               {rows.map((b) => (
                 <TableRow key={b.id}>
-                  <TableCell className="pl-4">
+                  <TableCell className="pl-4 whitespace-normal">
                     <div className="min-w-0">
                     <Link href={`/admin/businesses/${b.id}/edit`} className="flex min-w-0 items-center gap-3">
                       <span className="relative size-11 shrink-0 overflow-hidden rounded-md bg-sand-200 max-[399px]:hidden">
                         <Image src={b.coverImage} alt="" fill sizes="44px" className="object-cover" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block max-w-[7.5rem] truncate font-semibold text-olive-950 hover:underline min-[400px]:max-w-[9rem] sm:max-w-xs">{b.name}</span>
-                        <span className="block max-w-[7.5rem] truncate text-xs text-muted-foreground min-[400px]:max-w-[9rem] sm:max-w-xs">{b.city}, {b.state} · {tierOf(b.id)}</span>
+                        <span className="block max-w-[10rem] break-words font-semibold text-olive-950 hover:underline min-[400px]:max-w-[12rem] sm:max-w-xs sm:truncate">{b.name}</span>
+                        <span className="block max-w-[10rem] text-xs text-muted-foreground min-[400px]:max-w-[12rem] sm:max-w-xs sm:truncate">{b.city}, {b.state} · {tierOf(b.id)}</span>
                       </span>
                     </Link>
-                    <BadgeRow businessId={b.id} max={3} className="mt-1.5 max-w-[7.5rem] min-[400px]:max-w-[11rem] sm:max-w-[18rem]" />
+                    <BadgeRow businessId={b.id} max={3} className="mt-1.5 max-w-[10rem] min-[400px]:max-w-[12rem] sm:max-w-[18rem] max-sm:[&_span]:whitespace-normal" />
                     </div>
                   </TableCell>
                   <TableCell className="hidden md:table-cell whitespace-normal">{categoryName(b.category)}</TableCell>
@@ -179,8 +181,8 @@ export function BusinessesTable() {
                         <Switch size="sm" checked={b.featured} onCheckedChange={(v) => setFeatured(b, v)} aria-label={`${b.name} featured`} />
                         <span className="text-xs">Featured</span>
                         {b.featured && <>
-                          <Button variant="ghost" size="icon-xs" aria-label={`Move ${b.name} up`} onClick={() => businessService.moveFeatured(b.id, "up", viewer ?? undefined)}><ArrowUp /></Button>
-                          <Button variant="ghost" size="icon-xs" aria-label={`Move ${b.name} down`} onClick={() => businessService.moveFeatured(b.id, "down", viewer ?? undefined)}><ArrowDown /></Button>
+                          <Button variant="ghost" size="icon-xs" aria-label={`Move ${b.name} up`} disabled={featuredIds.indexOf(b.id) <= 0} onClick={() => businessService.moveFeatured(b.id, "up", viewer ?? undefined)}><ArrowUp /></Button>
+                          <Button variant="ghost" size="icon-xs" aria-label={`Move ${b.name} down`} disabled={featuredIds.indexOf(b.id) === featuredIds.length - 1} onClick={() => businessService.moveFeatured(b.id, "down", viewer ?? undefined)}><ArrowDown /></Button>
                         </>}
                       </div>
                     </div>

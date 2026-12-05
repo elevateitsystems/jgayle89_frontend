@@ -33,7 +33,7 @@ export function EventsClient() {
           <p className="eyebrow">Events</p>
           <h1 className="mt-2 text-4xl font-semibold text-olive-950 sm:text-5xl">Community events</h1>
           <p className="mt-3 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            Meet fellow veterans, founders and supporters. Everything here is sample content for the Phase 1 preview.
+            Meet fellow veterans, founders and supporters. Events shown here are sample content.
           </p>
           <label className="relative mt-7 flex max-w-xl items-center">
             <span className="sr-only">Search events</span>

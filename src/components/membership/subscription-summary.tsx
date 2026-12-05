@@ -3,6 +3,7 @@
 import { CalendarClock, CreditCard, RefreshCw, Tag, Wallet } from "lucide-react";
 import { StatusPill } from "@/components/dashboard/status-pill";
 import { Button } from "@/components/ui/button";
+import { BillingPortalButton } from "./billing-portal-button";
 import { DiscountNotice } from "./billing-overview";
 import { describeSubscription, formatPrice } from "@/features/membership/access";
 import { discountDetail, type BillingSummary } from "@/features/subscriptions/discounts";
@@ -74,7 +75,7 @@ export function SubscriptionSummary({ plan, subscription: sub, billing, schedule
 
       {sub?.status === "past_due" && (
         <p role="alert" className="mt-4 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
-          The last payment didn&apos;t go through. Your plan stays active for a short grace period — update your payment method in the billing portal to avoid losing access.
+          The last payment didn&apos;t go through. Your plan stays active for a short grace period — update your payment method to avoid losing access.
         </p>
       )}
       {sub?.cancelAtPeriodEnd && sub.renewsOn && (
@@ -96,6 +97,7 @@ export function SubscriptionSummary({ plan, subscription: sub, billing, schedule
           ) : (
             <Button variant="outline" onClick={onCancel} disabled={busy}>Cancel subscription</Button>
           )}
+          <BillingPortalButton subscriptionId={sub!.id} variant={sub!.status === "past_due" ? "default" : "outline"} />
         </div>
       )}
     </section>

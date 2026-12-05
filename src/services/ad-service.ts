@@ -1,6 +1,6 @@
 import { adProducts as seedProducts, campaigns as seedCampaigns, promoCredits as seedCredits } from "@/lib/mock-data/advertising";
 import { createCollectionStore, delay } from "@/lib/demo-store";
-import { daysFromToday } from "@/lib/date";
+import { daysFromToday, localTodayISO } from "@/lib/date";
 import { newId } from "@/lib/slug";
 import { addDaysISO, slotsUsedDuring, validateTargeting } from "@/features/advertising/rules";
 import { businessStore } from "@/services/business-service";
@@ -56,7 +56,7 @@ function validate(input: CampaignInput, requester: Requester) {
   if (!input.creative.headline.trim()) throw new Error("Add a headline.");
   if (product.needsImage && !input.creative.image) throw new Error("Upload a promotional image.");
   if (product.needsLogo && !input.creative.logo) throw new Error("Upload your logo.");
-  if (input.requestedStart < daysFromToday(0)) throw new Error("The start date can't be in the past.");
+  if (input.requestedStart < localTodayISO()) throw new Error("The start date can't be in the past.");
   return { business, product, price: option.price };
 }
 
@@ -167,7 +167,7 @@ export const adService = {
     if (!product) throw new Error("Product not found.");
     requirePermission(reviewer, reviewPermission(product), "schedule campaigns");
     if (current.status !== "approved") throw new Error("Approve the campaign before scheduling it.");
-    if (startDate < daysFromToday(0)) throw new Error("The start date can't be in the past.");
+    if (startDate < localTodayISO()) throw new Error("The start date can't be in the past.");
     const endDate = addDaysISO(startDate, current.durationDays);
     if (slotsUsedDuring(product, campaigns(), startDate, endDate, id) >= product.totalSlots) {
       throw new Error(`No ${product.name} slots are free for those dates. Pick another start date.`);

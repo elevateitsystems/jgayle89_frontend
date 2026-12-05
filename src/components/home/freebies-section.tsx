@@ -8,12 +8,15 @@ import { FreebieCard } from "@/components/offers/freebie-card";
 import { buttonVariants } from "@/components/ui/button";
 import { FREEBIE_CATEGORIES, FREEBIE_CATEGORY_LABEL, filterFreebies } from "@/features/offers/rules";
 import { useFreebies } from "@/features/offers/hooks";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useSimulatedLoading } from "@/hooks/use-store";
 import { todayISO } from "@/lib/date";
 import { cn } from "@/lib/utils";
 
 /** Homepage "Freebies & Discounts" section (client update §2B) — leads to the searchable directory. */
 export function FreebiesSection() {
   const all = useFreebies();
+  const loading = useSimulatedLoading(450, { dateRelative: true });
   const today = todayISO();
   const featured = useMemo(() => filterFreebies(all, { q: "", category: "" }, today).slice(0, 3), [all, today]);
   return (
@@ -40,7 +43,9 @@ export function FreebiesSection() {
           ))}
         </ul>
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((f) => <li key={f.id}><FreebieCard freebie={f} /></li>)}
+          {loading
+            ? [0, 1, 2].map((i) => <li key={i}><Skeleton className="h-64 w-full" /></li>)
+            : featured.map((f) => <li key={f.id}><FreebieCard freebie={f} /></li>)}
         </ul>
       </div>
     </section>

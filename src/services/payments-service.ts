@@ -44,3 +44,17 @@ export async function createCheckoutSession(req: CheckoutRequest): Promise<Check
   }
   throw new Error("Stripe is flagged as configured but createCheckoutSession has not been implemented.");
 }
+
+/**
+ * Stripe billing portal (update card, download invoices) — INTEGRATION PLACEHOLDER, like checkout above.
+ * The backend will create the portal session for the signed-in customer and return its URL.
+ * Checkout's success_url / cancel_url should point at `/checkout/success` and `/checkout/cancelled`.
+ */
+export async function createBillingPortalSession(subscriptionId: string): Promise<CheckoutResult> {
+  await delay(300);
+  void subscriptionId;
+  if (!STRIPE_CONFIGURED) {
+    return { status: "not_configured", message: "Stripe isn't connected yet, so there's no payment method to update in this preview. Nothing was changed." };
+  }
+  throw new Error("Stripe is flagged as configured but createBillingPortalSession has not been implemented.");
+}
