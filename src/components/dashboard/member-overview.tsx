@@ -22,7 +22,7 @@ import { limitOf, formatPrice, priceFor } from "@/features/membership/access";
 import { useAllPlans, useResolvedPlan, useSubscriptionFor } from "@/features/membership/hooks";
 import { usePublishedEvents } from "@/hooks/use-events";
 import { useStore } from "@/hooks/use-store";
-import { daysFromToday, formatDate, formatTime, isUpcoming } from "@/lib/date";
+import { formatDate, formatTime, isUpcoming, localTodayISO } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { appointmentStore, appointmentsInMonth, savedStore } from "@/services/member-service";
 import type { AppUser, FeatureKey } from "@/types";
@@ -52,7 +52,7 @@ export function MemberOverview({ user }: { user: AppUser }) {
   const savedCount = saved.filter((s) => s.userId === user.id).length;
   const savedLimit = limitOf(plan, "saved_businesses");
   const apptLimit = limitOf(plan, "appointments");
-  const apptUsed = appointmentsInMonth(appts, user.id, daysFromToday(0).slice(0, 7));
+  const apptUsed = appointmentsInMonth(appts, user.id, localTodayISO().slice(0, 7));
   const catalogue = usePublicBenefits();
   const homeState = user.location?.state ?? "";
   // "Benefits Available in Your State" and federal — the member's state first (client update §2A).

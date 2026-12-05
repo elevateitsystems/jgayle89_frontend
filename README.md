@@ -1,4 +1,4 @@
-# Mission: SITREP — Phase 1 Frontend
+# Mission: SITREP — Frontend
 
 Frontend-only prototype of the Mission: SITREP veteran community directory.
 **No backend, database, real auth or payments.** All data is fictional sample data kept in

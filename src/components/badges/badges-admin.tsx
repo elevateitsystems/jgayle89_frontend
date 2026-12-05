@@ -30,7 +30,7 @@ import { useSession } from "@/hooks/use-session";
 import { useStore } from "@/hooks/use-store";
 import { AuditLogPanel } from "@/components/admin/audit-log";
 import { AdminBusinessLink, AdminMemberLink } from "@/components/admin/entity-links";
-import { formatDate, todayISO } from "@/lib/date";
+import { formatDate, localTodayISO } from "@/lib/date";
 import { fileToResizedDataUrl } from "@/lib/image";
 import { STAFF_PERMISSIONS, hasPermission, isAdmin } from "@/lib/permissions";
 import { assignBadgeSchema, badgeSchema, revokeSchema, type AssignBadgeValues, type BadgeFormValues } from "@/schemas/badge";
@@ -173,7 +173,7 @@ export function AssignDialog({ open, onOpenChange, memberId }: { open: boolean; 
   const badges = useBadges().filter((b) => b.active);
   const { businesses } = useBusinesses();
   const members = useStore(userStore).filter((u) => u.role === "user");
-  const blank = (): AssignBadgeValues => ({ subjectType: memberId ? "member" : "business", subjectId: memberId ?? "", badgeId: "", verifiedOn: todayISO() });
+  const blank = (): AssignBadgeValues => ({ subjectType: memberId ? "member" : "business", subjectId: memberId ?? "", badgeId: "", verifiedOn: localTodayISO() });
   const {
     register, control, handleSubmit, reset, setValue,
     formState: { errors, isSubmitting },
@@ -222,7 +222,7 @@ export function AssignDialog({ open, onOpenChange, memberId }: { open: boolean; 
             </NativeSelect>
           </FormField>
           <FormField label="Verification date" htmlFor="as-date" error={errors.verifiedOn?.message} required>
-            <Input id="as-date" type="date" max={todayISO()} {...register("verifiedOn")} />
+            <Input id="as-date" type="date" max={localTodayISO()} {...register("verifiedOn")} />
           </FormField>
         </form>
         <DialogFooter>

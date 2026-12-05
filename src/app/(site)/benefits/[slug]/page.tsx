@@ -9,7 +9,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/benefits/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const b = benefits.find((x) => x.slug === slug);
-  return b ? { title: b.title, description: b.summary } : { title: "Benefit" };
+  return b ? { title: b.title, description: b.summary } : { title: "Benefit", robots: { index: false } };
 }
 
 export default async function BenefitPage({ params }: PageProps<"/benefits/[slug]">) {

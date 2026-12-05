@@ -2,7 +2,7 @@ import { badgeAssignments as seedAssignments, badgeRequests as seedRequests, bad
 import { appliesToBusiness, appliesToMember, canViewBadge, isInternalBadge } from "@/features/badges/rules";
 import { userStore } from "@/services/user-service";
 import { createCollectionStore, delay } from "@/lib/demo-store";
-import { daysFromToday } from "@/lib/date";
+import { localTodayISO } from "@/lib/date";
 import { newId } from "@/lib/slug";
 import { businessStore } from "@/services/business-service";
 import { requirePermission, type Requester, type Reviewer } from "@/services/actor";
@@ -27,7 +27,7 @@ export interface BadgeSubject {
 const badges = () => badgeStore.getSnapshot();
 const assignments = () => assignmentStore.getSnapshot();
 const requests = () => badgeRequestStore.getSnapshot();
-const today = () => daysFromToday(0);
+const today = () => localTodayISO();
 
 function activeBadge(id: string) {
   const b = badges().find((x) => x.id === id);

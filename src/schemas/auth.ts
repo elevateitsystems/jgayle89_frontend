@@ -5,7 +5,6 @@ import { profileIssues, type ProfileFormValues } from "@/features/profile/profil
 export const loginSchema = z.object({
   email: z.email("Enter a valid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
-  remember: z.boolean(),
 });
 export type LoginValues = z.infer<typeof loginSchema>;
 
@@ -56,7 +55,7 @@ export const registerSchema = z
       .regex(/[A-Z]/, "Include an uppercase letter")
       .regex(/\d/, "Include a number"),
     confirm: z.string().min(1, "Confirm your password"),
-    terms: z.boolean().refine((v) => v === true, "You must accept the demo terms"),
+    terms: z.boolean().refine((v) => v === true, "Please confirm to continue"),
   })
   .superRefine(applyProfileRules)
   .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Passwords don't match" });

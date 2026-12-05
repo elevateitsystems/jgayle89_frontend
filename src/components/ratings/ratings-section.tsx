@@ -31,18 +31,22 @@ export function RatingsSection({ business: b, reviews, google, googleLoading, go
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<{ rating?: string; title?: string; body?: string }>({});
 
   async function submitReview(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!user) return;
-    if (!rating || title.trim().length < 3 || body.trim().length < 10) {
-      toast.error("Complete the review", { description: "Choose a star rating, add a short title, and write at least 10 characters." });
-      return;
-    }
+    const found = {
+      rating: rating ? undefined : "Choose a star rating",
+      title: title.trim().length >= 3 ? undefined : "Add a short title (3+ characters)",
+      body: body.trim().length >= 10 ? undefined : "Write at least 10 characters",
+    };
+    setErrors(found);
+    if (found.rating || found.title || found.body) return;
     setSaving(true);
     try {
       await reviewService.create({ businessId: b.id, author: user.name, rating, title: title.trim(), body: body.trim() });
-      toast.success("Review submitted", { description: "Your demo review is now visible on this profile." });
+      toast.success("Review submitted", { description: "It now shows on this profile (saved in this browser only)." });
       setRating(0); setTitle(""); setBody("");
     } catch (error) {
       toast.error("Couldn't submit the review", { description: error instanceof Error ? error.message : undefined });
@@ -134,17 +138,18 @@ export function RatingsSection({ business: b, reviews, google, googleLoading, go
             <legend className="text-sm font-medium text-olive-950">Star rating <span className="text-destructive" aria-hidden>*</span></legend>
             <div className="mt-2 flex gap-1" role="radiogroup" aria-label="Star rating">
               {[1, 2, 3, 4, 5].map((value) => (
-                <button key={value} type="button" role="radio" aria-checked={rating === value} aria-label={`${value} star${value === 1 ? "" : "s"}`} onClick={() => setRating(value)} className="rounded p-1 focus-visible:ring-3 focus-visible:ring-ring/50">
+                <button key={value} type="button" role="radio" aria-checked={rating === value} aria-label={`${value} star${value === 1 ? "" : "s"}`} onClick={() => { setRating(value); setErrors((x) => ({ ...x, rating: undefined })); }} className="rounded p-1 focus-visible:ring-3 focus-visible:ring-ring/50">
                   <Star className={value <= rating ? "size-6 fill-brass text-brass" : "size-6 text-sand-400"} />
                 </button>
               ))}
             </div>
+            {errors.rating && <p role="alert" className="mt-1 text-xs font-medium text-destructive">{errors.rating}</p>}
           </fieldset>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <FormField label="Review title" htmlFor="review-title" required><Input id="review-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What stood out?" /></FormField>
-            <FormField label="Your review" htmlFor="review-body" required hint="At least 10 characters."><Textarea id="review-body" rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Tell the community about your experience." /></FormField>
+            <FormField label="Review title" htmlFor="review-title" error={errors.title} required><Input id="review-title" value={title} aria-invalid={!!errors.title} onChange={(e) => { setTitle(e.target.value); setErrors((x) => ({ ...x, title: undefined })); }} placeholder="What stood out?" /></FormField>
+            <FormField label="Your review" htmlFor="review-body" error={errors.body} required hint="At least 10 characters."><Textarea id="review-body" rows={3} value={body} aria-invalid={!!errors.body} onChange={(e) => { setBody(e.target.value); setErrors((x) => ({ ...x, body: undefined })); }} placeholder="Tell the community about your experience." /></FormField>
           </div>
-          <Button type="submit" className="mt-4" disabled={saving}>{saving ? <><Loader2 className="animate-spin" /> Saving…</> : "Submit demo review"}</Button>
+          <Button type="submit" className="mt-4" disabled={saving}>{saving ? <><Loader2 className="animate-spin" /> Saving…</> : "Submit review"}</Button>
         </form>
       ) : (
         <p className="mt-6 text-sm text-muted-foreground">Sign in as a member to leave a review.</p>

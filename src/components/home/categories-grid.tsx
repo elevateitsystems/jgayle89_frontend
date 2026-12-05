@@ -25,9 +25,9 @@ export function CategoriesGrid() {
           title="Browse by category"
           description="From the corner café to the construction crew — find veteran-owned expertise in every trade."
         />
-        <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
+        <ul className="mt-10 flex flex-wrap justify-center gap-3 sm:gap-4">
           {categories.map((c) => (
-            <li key={c.id}>
+            <li key={c.id} className="w-[calc(50%-0.375rem)] sm:w-[calc(50%-0.5rem)] md:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-4rem)/5)]">
               <Link
                 href={`/directory?category=${c.id}`}
                 className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-lg bg-olive-900 p-4 text-white shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift sm:aspect-[4/4.4]"

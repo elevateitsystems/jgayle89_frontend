@@ -3,7 +3,7 @@ import { todayISO } from "@/lib/date";
 import { serviceOrders as seedOrders, servicePromotions as seedPromotions, services as seedServices } from "@/lib/mock-data/services";
 import { newId } from "@/lib/slug";
 import { hasPermission } from "@/lib/permissions";
-import { describePromotion, purchaseBlock, quote } from "@/features/services/pricing";
+import { describePromotion, findOpenOrder, purchaseBlock, quote } from "@/features/services/pricing";
 import { requirePermission, type Requester, type Reviewer } from "@/services/actor";
 import { auditService } from "@/services/audit-service";
 import { createCheckoutSession, type CheckoutResult } from "@/services/payments-service";
@@ -113,13 +113,15 @@ export const marketplaceService = {
     const q = quote(service, promotionStore.getSnapshot(), { planId: ctx.planId, today: todayISO(), coupon: ctx.coupon });
     if (q.couponRejected && !q.promotion) throw new Error("That coupon code isn't valid for this service.");
     const at = nowIso();
+    const open = findOpenOrder(orderStore.getSnapshot(), { serviceId, buyerId: buyer.id, businessId: ctx.businessId });
     const order: ServiceOrder = {
-      id: newId("ord"), serviceId, serviceName: service.name, buyerId: buyer.id, buyerName: buyer.name, businessId: ctx.businessId, planId: ctx.planId,
+      id: open?.id ?? newId("ord"), serviceId, serviceName: service.name, buyerId: buyer.id, buyerName: buyer.name, businessId: ctx.businessId, planId: ctx.planId,
       listPrice: q.listPrice, discount: q.discount, total: q.total, promotionId: q.promotion?.id, promotionLabel: q.promotion ? describePromotion(q.promotion) : undefined,
       couponCode: q.promotion?.couponCode || undefined, paymentStatus: q.total === 0 ? "waived" : "awaiting_payment", status: "pending",
-      notes: ctx.notes?.trim() ?? "", createdAt: at, updatedAt: at,
+      notes: ctx.notes?.trim() ?? open?.notes ?? "", createdAt: open?.createdAt ?? at, updatedAt: at,
+      assignedTo: open?.assignedTo,
     };
-    orderStore.set([order, ...orderStore.getSnapshot()]);
+    orderStore.set([order, ...orderStore.getSnapshot().filter((o) => o.id !== order.id)]);
     const checkout: CheckoutResult = q.total === 0
       ? { status: "not_configured", message: "No payment is due — your request has been sent to our team." }
       : await createCheckoutSession({ kind: "service", description: service.name, amountUsd: q.total, metadata: { orderId: order.id, serviceId } });

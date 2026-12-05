@@ -23,6 +23,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useCategories } from "@/hooks/use-categories";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { useSession } from "@/hooks/use-session";
 import { useStore } from "@/hooks/use-store";
 import { hasPermission } from "@/lib/permissions";
@@ -77,11 +78,16 @@ export function BusinessForm({ business }: { business?: Business }) {
     control,
     handleSubmit,
     setValue,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<BusinessFormValues, unknown, BusinessFormOutput>({
     resolver: zodResolver(businessSchema),
     defaultValues: toFormValues(business, canUploadPhotos),
   });
+
+  // Owner and the extra fields live outside the form library, so compare them with their starting values too.
+  const [saved, setSaved] = useState(false);
+  const [initialExtras] = useState(() => JSON.stringify(extras));
+  useUnsavedChanges(!saved && (isDirty || ownerId !== (business?.ownerId ?? "") || JSON.stringify(extras) !== initialExtras));
 
   const v = useWatch({ control });
   const nameField = register("name");
@@ -146,6 +152,7 @@ export function BusinessForm({ business }: { business?: Business }) {
         await businessService.create(input, viewer ?? undefined);
         toast.success("Business created", { description: `${values.name} was added to the directory.` });
       }
+      setSaved(true);
       router.push("/admin/businesses");
     } catch (e) {
       toast.error("Couldn't save the business", { description: e instanceof Error ? e.message : "Please try again." });

@@ -124,6 +124,9 @@ export function AppShell({ children, title, ...nav }: Props) {
   const [open, setOpen] = useState(false);
   return (
     <div className="min-h-dvh bg-sand-50">
+      <a href="#main" className="sr-only z-50 rounded-md bg-olive-700 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        Skip to content
+      </a>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-sidebar-border lg:block">
         <SidebarContent {...nav} />
       </aside>
@@ -145,7 +148,7 @@ export function AppShell({ children, title, ...nav }: Props) {
           <h2 className="truncate font-heading text-xl font-semibold text-olive-950">{title}</h2>
         </header>
 
-        <main id="main" className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main id="main" tabIndex={-1} className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>

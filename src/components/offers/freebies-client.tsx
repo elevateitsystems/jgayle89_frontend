@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 /** Public Freebies & Discounts directory (client update §2B) — no account needed. */
 export function FreebiesClient() {
   const params = useSearchParams();
-  const loading = useSimulatedLoading();
+  const loading = useSimulatedLoading(450, { dateRelative: true });
   const all = useFreebies();
   const categories = useContentCategories("freebie");
   const [q, setQ] = useState(params.get("q") ?? "");

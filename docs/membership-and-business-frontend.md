@@ -168,3 +168,31 @@ New demo staff accounts: `appointments@sitrep.demo` and `sponsorships@sitrep.dem
 * Staff Management and Feature Visibility stay administrator-only; every other admin section can be granted.
 * Switching Sponsorships off also removes sponsorship placements from public pages.
 * The Resources banner uses an existing market photo until an outreach / meal-service photo is supplied.
+
+---
+
+# Client-review readiness pass (December 2026)
+
+Frontend only. No backend, payment integration, Phase 3 or Phase 4 work.
+
+## Changed behaviour worth knowing
+
+* **Server rendering:** `/directory`, `/benefits`, `/resources`, `/events`, `/freebies`, `/promotions` render per request.
+  Lists whose sample dates are relative to "today" (events, offers, promotions, sponsored placements) are filled in by
+  the browser so server and browser can't disagree. Don't render date-relative data on the server.
+* `useSimulatedLoading` adds no delay on first load; skeletons still show on in-app navigation.
+* A feature disabled in a browser is applied right after the page loads (the server only knows the default status).
+* Use `localTodayISO` / `localDaysFromToday` for anything a user picks; `todayISO` stays for sample data.
+* New pages: `/privacy`, `/terms` (**drafts**), `/checkout/success`, `/checkout/cancelled`, plus `robots.txt` and `sitemap.xml`.
+* Set `NEXT_PUBLIC_SITE_URL` at build time to publish the sitemap and social-card image.
+* Point Stripe's `success_url` / `cancel_url` at the checkout pages. `createBillingPortalSession` is a placeholder.
+
+## To confirm with the client
+
+1. "Verified Business" is automatic for paid plans; the original brief said membership must not grant badges.
+2. Sponsorships are staff-arranged; the original brief described owner self-service.
+3. The November letter mapping above skips §10.
+4. Appointment request hours were not specified; 8:00 AM – 6:00 PM is assumed (`schemas/member.ts`).
+5. Real contact details, legal text and organisation name.
+6. How business owners join or claim a listing.
+

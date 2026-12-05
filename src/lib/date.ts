@@ -4,6 +4,19 @@ export function todayISO(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+/**
+ * "Today" in the visitor's own time zone. Use for anything the user picks or reads as a calendar day (date-picker
+ * limits, "must be in the future"). `todayISO` (UTC) stays for sample data so server and browser agree.
+ */
+export function localDaysFromToday(n: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  const two = (v: number) => String(v).padStart(2, "0");
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
+export const localTodayISO = () => localDaysFromToday(0);
+
 export function daysFromToday(n: number): string {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() + n);

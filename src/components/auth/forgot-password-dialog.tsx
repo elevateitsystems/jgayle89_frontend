@@ -19,7 +19,7 @@ export function ForgotPasswordDialog({ open, onOpenChange }: { open: boolean; on
 
   async function onSubmit(v: ForgotValues) {
     await new Promise((r) => setTimeout(r, 600));
-    toast.success("Reset link sent (demo)", { description: `If ${v.email} existed, we'd email a reset link.` });
+    toast.info("No email was sent", { description: `Password reset isn't available in this preview, so nothing was sent to ${v.email}.` });
     reset();
     onOpenChange(false);
   }
@@ -29,7 +29,7 @@ export function ForgotPasswordDialog({ open, onOpenChange }: { open: boolean; on
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Reset your password</DialogTitle>
-          <DialogDescription>Enter your email and we&apos;ll send a reset link. (Demo — no email is actually sent.)</DialogDescription>
+          <DialogDescription>Password reset isn&apos;t connected in this preview. No email will be sent.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           <FormField label="Email" htmlFor="forgot-email" error={errors.email?.message}>
@@ -43,7 +43,7 @@ export function ForgotPasswordDialog({ open, onOpenChange }: { open: boolean; on
             />
           </FormField>
           <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? "Sending…" : "Send reset link"}
+            {isSubmitting ? "Checking…" : "Continue"}
           </Button>
         </form>
       </DialogContent>

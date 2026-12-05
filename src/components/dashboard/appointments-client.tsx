@@ -21,8 +21,8 @@ import { cheapestPlanWith, limitOf } from "@/features/membership/access";
 import { useAllPlans, useResolvedPlan } from "@/features/membership/hooks";
 import { useSession } from "@/hooks/use-session";
 import { useStore } from "@/hooks/use-store";
-import { daysFromToday, formatDate, formatTime } from "@/lib/date";
-import { APPOINTMENT_TOPICS, appointmentSchema, type AppointmentFormValues } from "@/schemas/member";
+import { formatDate, formatTime, localTodayISO, localDaysFromToday } from "@/lib/date";
+import { APPOINTMENT_HOURS, APPOINTMENT_TOPICS, appointmentSchema, type AppointmentFormValues } from "@/schemas/member";
 import { appointmentService, appointmentStore, appointmentsInMonth } from "@/services/member-service";
 import type { Appointment, AppointmentContext, AppointmentStatus } from "@/types";
 
@@ -53,7 +53,7 @@ export function AppointmentsClient() {
   const [toCancel, setToCancel] = useState<Appointment | null>(null);
 
   const mine = useMemo(() => all.filter((a) => a.userId === user?.id).sort((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`)), [all, user?.id]);
-  const thisMonth = daysFromToday(0).slice(0, 7);
+  const thisMonth = localTodayISO().slice(0, 7);
   const used = user ? appointmentsInMonth(all, user.id, thisMonth) : 0;
   const limit = limitOf(plan, "appointments");
   const upgrade = cheapestPlanWith(plans, audience, "appointments");
@@ -79,7 +79,7 @@ export function AppointmentsClient() {
     }
   }
 
-  const upcoming = mine.filter((a) => (a.status === "requested" || a.status === "confirmed") && a.date >= daysFromToday(0));
+  const upcoming = mine.filter((a) => (a.status === "requested" || a.status === "confirmed") && a.date >= localTodayISO());
   const past = mine.filter((a) => !upcoming.includes(a));
   const full = limit !== null && used >= limit;
 
@@ -133,10 +133,10 @@ export function AppointmentsClient() {
                 </FormField>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <FormField label="Date" htmlFor="ap-date" error={errors.date?.message} required>
-                    <Input id="ap-date" type="date" min={daysFromToday(1)} aria-invalid={!!errors.date} aria-describedby={describedBy("ap-date", errors.date?.message)} {...register("date")} />
+                    <Input id="ap-date" type="date" min={localDaysFromToday(1)} aria-invalid={!!errors.date} aria-describedby={describedBy("ap-date", errors.date?.message)} {...register("date")} />
                   </FormField>
-                  <FormField label="Time" htmlFor="ap-time" error={errors.time?.message} required>
-                    <Input id="ap-time" type="time" aria-invalid={!!errors.time} aria-describedby={describedBy("ap-time", errors.time?.message)} {...register("time")} />
+                  <FormField label="Time" htmlFor="ap-time" error={errors.time?.message} hint={APPOINTMENT_HOURS.label} required>
+                    <Input id="ap-time" type="time" min={APPOINTMENT_HOURS.from} max={APPOINTMENT_HOURS.to} aria-invalid={!!errors.time} aria-describedby={describedBy("ap-time", errors.time?.message, "hint")} {...register("time")} />
                   </FormField>
                 </div>
                 <FormField label="Notes for your advisor" htmlFor="ap-notes" error={errors.notes?.message} hint="Optional. Don't include sensitive personal information.">

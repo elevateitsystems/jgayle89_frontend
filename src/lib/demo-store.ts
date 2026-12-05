@@ -20,6 +20,9 @@ export interface CollectionStore<T> {
 // Older browser copies are left untouched under their previous keys; the app simply re-seeds under the new ones.
 const STORAGE_VERSION = "v5";
 
+/** Fired when a change could not be written to browser storage. */
+export const STORAGE_ERROR_EVENT = "sitrep:storage-error";
+
 export function createCollectionStore<T>(name: string, seed: T[]): CollectionStore<T> {
   const key = `sitrep:${name}:${STORAGE_VERSION}`;
   const listeners = new Set<() => void>();
@@ -46,7 +49,8 @@ export function createCollectionStore<T>(name: string, seed: T[]): CollectionSto
       if (next === null) window.localStorage.removeItem(key);
       else window.localStorage.setItem(key, JSON.stringify(next));
     } catch {
-      // Storage may be unavailable (private mode / quota); state still lives in memory.
+      // Storage may be unavailable (private mode / quota): state still lives in memory, but tell the user it won't last.
+      if (typeof window !== "undefined") window.dispatchEvent(new Event(STORAGE_ERROR_EVENT));
     }
   }
 

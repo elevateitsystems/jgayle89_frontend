@@ -18,7 +18,7 @@ import { useAdProducts, useCampaigns } from "@/features/advertising/hooks";
 import { GROUP_LABEL, displayStatus, groupOf, slotsAvailableOn, addDaysISO, type CampaignGroup } from "@/features/advertising/rules";
 import { formatPrice } from "@/features/membership/access";
 import { useSession } from "@/hooks/use-session";
-import { daysFromToday, formatDate, todayISO } from "@/lib/date";
+import { formatDate, todayISO, localDaysFromToday } from "@/lib/date";
 import { hasPermission } from "@/lib/permissions";
 import { adService, reviewPermission } from "@/services/ad-service";
 import type { AdCampaign, AdFamily } from "@/types";
@@ -39,7 +39,7 @@ export function CampaignReviewQueue({ family, title, description }: Props) {
   const products = useAdProducts();
   const [group, setGroup] = useState<"" | CampaignGroup>(family ? "pending" : "");
   const [openId, setOpenId] = useState<string | null>(null);
-  const [start, setStart] = useState(daysFromToday(3));
+  const [start, setStart] = useState(localDaysFromToday(3));
   const [scheduling, setScheduling] = useState(false);
   const today = todayISO();
 
@@ -69,7 +69,7 @@ export function CampaignReviewQueue({ family, title, description }: Props) {
       id: "name", header: "Campaign", sort: (c) => c.name,
       cell: (c) => (
         <span className="block">
-        <button type="button" onClick={() => { setOpenId(c.id); setStart(c.requestedStart >= daysFromToday(0) ? c.requestedStart : daysFromToday(3)); }} className="block max-w-[15rem] text-left">
+        <button type="button" onClick={() => { setOpenId(c.id); setStart(c.requestedStart >= localDaysFromToday(0) ? c.requestedStart : localDaysFromToday(3)); }} className="block max-w-[15rem] text-left">
           <span className="block truncate font-semibold text-olive-950 hover:text-olive-700">{c.name}</span>
         </button>
         <span className="block max-w-[15rem] truncate text-xs"><AdminBusinessLink businessId={c.businessId} name={c.businessName} className="font-medium" /></span>
@@ -80,7 +80,7 @@ export function CampaignReviewQueue({ family, title, description }: Props) {
     { id: "price", header: "Price", hideBelow: "lg", sort: (c) => c.price, cell: (c) => <span className="tabular-nums">{formatPrice(c.price)}</span> },
     { id: "start", header: "Requested start", hideBelow: "lg", sort: (c) => c.requestedStart, cell: (c) => <span className="whitespace-nowrap text-muted-foreground">{formatDate(c.requestedStart)}</span> },
     { id: "status", header: "Status", sort: (c) => displayStatus(c, today), cell: (c) => <CampaignStatusPill status={displayStatus(c, today)} /> },
-    { id: "act", header: "Review", srOnlyHeader: true, cell: (c) => <button type="button" onClick={() => { setOpenId(c.id); setStart(c.requestedStart >= daysFromToday(0) ? c.requestedStart : daysFromToday(3)); }} className="text-sm font-semibold text-olive-700 hover:underline">{c.status === "pending_review" ? "Review" : c.status === "approved" ? "Schedule" : "View"}</button> },
+    { id: "act", header: "Review", srOnlyHeader: true, cell: (c) => <button type="button" onClick={() => { setOpenId(c.id); setStart(c.requestedStart >= localDaysFromToday(0) ? c.requestedStart : localDaysFromToday(3)); }} className="text-sm font-semibold text-olive-700 hover:underline">{c.status === "pending_review" ? "Review" : c.status === "approved" ? "Schedule" : "View"}</button> },
   ];
 
   const openAvail = open && openProduct ? slotsAvailableOn(openProduct, campaigns, start, open.durationDays) : 0;
@@ -132,7 +132,7 @@ export function CampaignReviewQueue({ family, title, description }: Props) {
                   <section className="space-y-3 rounded-lg border bg-white p-4" aria-labelledby="sch-h">
                     <h3 id="sch-h" className="font-sans text-sm font-semibold text-olive-950">Schedule</h3>
                     <FormField label="Start date" htmlFor="sch-date" hint={`${open.durationDays}-day run → ends ${formatDate(addDaysISO(start, open.durationDays))}. ${openAvail} of ${openProduct.totalSlots} slots free for these dates.`}>
-                      <Input id="sch-date" type="date" min={daysFromToday(0)} value={start} onChange={(e) => setStart(e.target.value)} className="w-48" />
+                      <Input id="sch-date" type="date" min={localDaysFromToday(0)} value={start} onChange={(e) => setStart(e.target.value)} className="w-48" />
                     </FormField>
                     <Button onClick={schedule} disabled={scheduling || openAvail === 0}>{scheduling ? <><Loader2 className="animate-spin" /> Scheduling…</> : <><CalendarCheck /> Schedule campaign</>}</Button>
                     {open.paymentStatus === "unpaid" && <p className="text-xs text-muted-foreground">The advertiser hasn&apos;t paid yet — the campaign stays “awaiting payment” and won&apos;t run until Stripe confirms payment.</p>}

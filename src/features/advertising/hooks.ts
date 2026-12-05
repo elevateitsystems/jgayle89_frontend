@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useStore } from "@/hooks/use-store";
+import { useHydrated, useStore } from "@/hooks/use-store";
 import { useFeatureAccess } from "@/hooks/use-features";
 import { canUseFeature } from "@/lib/site-features";
 import { liveCampaigns, ofKind } from "@/features/advertising/rules";
@@ -42,9 +42,11 @@ export function useLiveCampaigns() {
   const sponsorships = useFeatureAccess("sponsorships");
   // Switching the Sponsorships feature off also takes sponsorship placements off the public site.
   const showSponsorships = canUseFeature(sponsorships);
+  // Which campaigns are live depends on today's date, so placements are added once running in the browser.
+  const hydrated = useHydrated();
   return useMemo(
-    () => liveCampaigns(campaigns, showSponsorships ? products : products.filter((p) => p.family !== "sponsorship"), todayISO()),
-    [campaigns, products, showSponsorships],
+    () => (hydrated ? liveCampaigns(campaigns, showSponsorships ? products : products.filter((p) => p.family !== "sponsorship"), todayISO()) : []),
+    [campaigns, products, showSponsorships, hydrated],
   );
 }
 

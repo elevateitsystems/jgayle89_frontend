@@ -76,7 +76,7 @@ export function AdHub({ family }: { family: AdFamily }) {
         <StatCard label="Active campaigns" value={live.length} icon={Megaphone} />
         <StatCard label="Impressions" value={impressions.toLocaleString()} icon={Eye} />
         <StatCard label="Clicks" value={clicks.toLocaleString()} hint={impressions ? `${((clicks / impressions) * 100).toFixed(1)}% click-through` : undefined} icon={MousePointerClick} />
-        <StatCard label="Promotional credit" value={formatPrice(balance)} hint="Applied at checkout" icon={Gift} />
+        <StatCard label="Promotional credit" value={formatPrice(balance)} hint={family === "sponsorship" ? "Ask staff how to use it" : "Applied at checkout"} icon={Gift} />
       </section>
 
       <Tabs defaultValue="marketplace">
@@ -91,7 +91,11 @@ export function AdHub({ family }: { family: AdFamily }) {
               <li key={p.id}><ProductCard product={p} campaigns={campaigns} included={allowances.get(p.id) ?? 0} sponsorship={family === "sponsorship"} onRequest={() => setRequestOpen(true)} /></li>
             ))}
           </ul>
-          <p className="mt-6 text-xs text-muted-foreground">Prices are per campaign. Every public placement is labelled “Sponsored” or “Advertisement”. Included placements from your membership plan are redeemed at checkout once billing is connected.</p>
+          <p className="mt-6 text-xs text-muted-foreground">
+            {family === "sponsorship"
+              ? "Prices are starting points. Sponsorships are arranged with Mission: SITREP staff, and every public placement is labelled “Sponsored”."
+              : "Prices are per campaign. Every public placement is labelled “Sponsored” or “Advertisement”. Included placements from your membership plan are redeemed at checkout once billing is connected."}
+          </p>
         </TabsContent>
 
         <TabsContent value="campaigns">{family === "sponsorship" ? <><AssignedSponsorships assignments={sponsorshipAssignments} /><AssignedPromotions assignments={promotionAssignments} /></> : <MyCampaigns campaigns={mine} products={products} loading={loading} empty={copy.empty} />}</TabsContent>

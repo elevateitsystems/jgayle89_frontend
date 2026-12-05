@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useStore } from "@/hooks/use-store";
+import { useHydrated, useStore } from "@/hooks/use-store";
 import { todayISO } from "@/lib/date";
 import { isOfferLive } from "@/features/offers/rules";
 import { freebieStore, offerStore } from "@/services/offer-service";
@@ -18,9 +18,11 @@ export function useBusinessOffers(businessId: string | undefined) {
 /** Published, not-expired offers shown on the public profile. */
 export function useLiveOffers(businessId: string | undefined) {
   const all = useOffers();
+  // Offer dates depend on "today", so they're added once running in the browser (profile pages are pre-built).
+  const hydrated = useHydrated();
   return useMemo(() => {
-    if (!businessId) return [];
+    if (!businessId || !hydrated) return [];
     const today = todayISO();
     return all.filter((o) => o.businessId === businessId && isOfferLive(o, today));
-  }, [all, businessId]);
+  }, [all, businessId, hydrated]);
 }

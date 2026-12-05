@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Public_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { siteConfig } from "@/config/site";
+import { SITE_URL } from "@/config/seo";
+import { StorageWarning } from "@/components/shared/storage-warning";
 import "./globals.css";
 
 const display = Fraunces({
@@ -23,6 +25,14 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    description: siteConfig.description,
+    ...(SITE_URL ? { images: ["/images/marines-color-guard.jpg"] } : {}),
+  },
+  ...(SITE_URL ? { metadataBase: new URL(SITE_URL) } : {}),
 };
 
 export const viewport: Viewport = {
@@ -37,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh flex flex-col">
         {children}
         <Toaster position="top-right" theme="light" richColors closeButton />
+        <StorageWarning />
       </body>
     </html>
   );

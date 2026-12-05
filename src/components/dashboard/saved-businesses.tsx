@@ -74,7 +74,7 @@ export function SavedBusinesses() {
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {rows.map(({ saved: s, business: b }) => (
             <li key={s.id} className="flex flex-col overflow-hidden rounded-lg border bg-card shadow-card">
-              <Link href={`/directory/${b.slug}`} className="group relative block aspect-[16/9] bg-sand-200">
+              <Link href={`/directory/${b.slug}`} className="group relative block aspect-[16/9] bg-sand-200" tabIndex={-1} aria-hidden>
                 <Image src={b.coverImage} alt="" fill sizes="(min-width: 1280px) 380px, (min-width: 768px) 45vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
               </Link>
               <div className="flex flex-1 flex-col p-4">

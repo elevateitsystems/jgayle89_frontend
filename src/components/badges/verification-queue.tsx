@@ -17,7 +17,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useBadgeRequests, useBadges } from "@/features/badges/hooks";
 import { useSession } from "@/hooks/use-session";
-import { formatDate, todayISO } from "@/lib/date";
+import { formatDate, localTodayISO } from "@/lib/date";
 import { badgeService } from "@/services/badge-service";
 import type { BadgeRequest, BadgeRequestStatus } from "@/types";
 
@@ -28,7 +28,7 @@ export function VerificationQueue() {
   const badges = useBadges();
   const [status, setStatus] = useState<"" | BadgeRequestStatus>("pending");
   const [openId, setOpenId] = useState<string | null>(null);
-  const [verifiedOn, setVerifiedOn] = useState(todayISO());
+  const [verifiedOn, setVerifiedOn] = useState(localTodayISO());
 
   const rows = useMemo(() => requests.filter((r) => !status || r.status === status), [requests, status]);
   const open = requests.find((r) => r.id === openId) ?? null;
@@ -49,7 +49,7 @@ export function VerificationQueue() {
     { id: "docs", header: "Documents", hideBelow: "md", cell: (r) => (r.documents.length ? `${r.documents.length} file${r.documents.length === 1 ? "" : "s"}` : "None") },
     { id: "date", header: "Submitted", hideBelow: "sm", sort: (r) => r.createdAt, cell: (r) => <span className="whitespace-nowrap text-muted-foreground">{formatDate(r.createdAt)}</span> },
     { id: "status", header: "Status", sort: (r) => r.status, cell: (r) => <BadgeRequestPill status={r.status} /> },
-    { id: "act", header: "Review", srOnlyHeader: true, cell: (r) => <button type="button" onClick={() => { setOpenId(r.id); setVerifiedOn(todayISO()); }} className="text-sm font-semibold text-olive-700 hover:underline">{r.status === "pending" ? "Review" : "View"}</button> },
+    { id: "act", header: "Review", srOnlyHeader: true, cell: (r) => <button type="button" onClick={() => { setOpenId(r.id); setVerifiedOn(localTodayISO()); }} className="text-sm font-semibold text-olive-700 hover:underline">{r.status === "pending" ? "Review" : "View"}</button> },
   ];
 
   const openBadge = open ? badgeOf(open.badgeId) : undefined;
@@ -127,14 +127,14 @@ export function VerificationQueue() {
                     approveLabel="Approve & assign badge"
                     approveWarning={<>The <strong>{openBadge?.name}</strong> badge will be assigned to <strong>{open.businessName}</strong> with a verification date of {formatDate(verifiedOn)}, and shown publicly.</>}
                     noteHint="Required when rejecting. Approval notes are optional."
-                    validateApprove={() => (!verifiedOn ? "Record the verification date." : verifiedOn > todayISO() ? "The verification date can't be in the future." : null)}
+                    validateApprove={() => (!verifiedOn ? "Record the verification date." : verifiedOn > localTodayISO() ? "The verification date can't be in the future." : null)}
                     onDecision={async (decision, note) => {
                       await badgeService.review(open.id, decision === "approve" ? "approve" : "reject", { verifiedOn, note }, user);
                       toast.success(decision === "approve" ? "Badge assigned" : "Request rejected");
                     }}
                   >
                     <FormField label="Verification date" htmlFor="vq-date" hint="The date the documents were checked.">
-                      <Input id="vq-date" type="date" max={todayISO()} value={verifiedOn} onChange={(e) => setVerifiedOn(e.target.value)} className="w-48" />
+                      <Input id="vq-date" type="date" max={localTodayISO()} value={verifiedOn} onChange={(e) => setVerifiedOn(e.target.value)} className="w-48" />
                     </FormField>
                   </ReviewActions>
                 )}

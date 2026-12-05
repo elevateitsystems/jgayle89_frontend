@@ -164,7 +164,7 @@ export function UsersTable() {
         }
       />
 
-      <dl className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <dl className="mb-6 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-5">
         {[
           ["Registered users", counts.total],
           ["Veteran / Military", counts.veteran],
@@ -172,9 +172,9 @@ export function UsersTable() {
           ["Business owners", counts.owners],
           ["Suspended", counts.suspended],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-lg border bg-card p-4 shadow-card">
+          <div key={label} className="min-w-0 rounded-lg border bg-card p-2.5 shadow-card sm:p-4">
             <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-            <dd className="mt-1 font-heading text-3xl font-semibold tabular-nums text-olive-950">{value}</dd>
+            <dd className="mt-1 font-heading text-2xl sm:text-3xl font-semibold tabular-nums text-olive-950">{value}</dd>
           </div>
         ))}
       </dl>

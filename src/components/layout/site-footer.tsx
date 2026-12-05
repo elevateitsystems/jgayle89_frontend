@@ -7,7 +7,7 @@ import { useCategories } from "@/hooks/use-categories";
 import { useSession } from "@/hooks/use-session";
 import { useRegistrationOpen } from "@/hooks/use-settings";
 import { useFeatureLinks, type NavEntry } from "@/hooks/use-features";
-import { isBackOffice } from "@/lib/permissions";
+import { homePathFor } from "@/lib/permissions";
 import { siteConfig } from "@/config/site";
 
 const explore: NavEntry[] = [
@@ -16,7 +16,9 @@ const explore: NavEntry[] = [
   { label: "About the mission", href: "/#mission" },
   { label: "Benefits Directory", href: "/benefits", feature: "benefits" },
   { label: "Freebies & Discounts", href: "/freebies", feature: "freebies" },
+  { label: "Promotions", href: "/promotions", feature: "promotions" },
   { label: "Resources", href: "/resources", feature: "resources" },
+  { label: "Membership pricing", href: "/pricing" },
   { label: "Join the community", href: "/register" },
 ];
 
@@ -30,9 +32,10 @@ export function SiteFooter() {
   const session = useSession();
   const registrationOpen = useRegistrationOpen();
   const featureLinks = useFeatureLinks(explore);
-  const exploreLinks = registrationOpen ? featureLinks : featureLinks.filter((l) => l.href !== "/register");
+  // "Join" only makes sense for signed-out visitors while registration is open.
+  const exploreLinks = registrationOpen && !session ? featureLinks : featureLinks.filter((l) => l.href !== "/register");
   const account = session
-    ? [{ label: "My profile", href: "/account" }, ...(isBackOffice(session) ? [{ label: "Dashboard", href: "/admin" }] : [])]
+    ? [{ label: "Dashboard", href: homePathFor(session) }, { label: "My profile", href: "/account" }]
     : guestAccount.filter((l) => registrationOpen || l.href !== "/register");
   return (
     <footer className="relative mt-auto overflow-hidden bg-olive-950 text-olive-100">
@@ -105,7 +108,12 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-olive-800 pt-6 text-xs text-olive-300 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Mission: SITREP. Phase 1 frontend preview.</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {/* Pages are pre-built, so the year can legitimately differ from the build year. */}
+            <p suppressHydrationWarning>© {new Date().getFullYear()} Mission: SITREP · Preview release</p>
+            <Link href="/privacy" className="underline-offset-2 hover:text-white hover:underline">Privacy Policy</Link>
+            <Link href="/terms" className="underline-offset-2 hover:text-white hover:underline">Terms of Use</Link>
+          </div>
           <p className="max-w-xl sm:text-right">
             All businesses, events, ratings and contact details shown are fictional sample data and not verified real-world information.
           </p>
