@@ -18,6 +18,8 @@ import { resourceService } from "@/services/resource-service";
 import { featureService } from "@/services/feature-service";
 import { regionService } from "@/services/region-service";
 import { roleService } from "@/services/staff-service";
+import { analyticsService } from "@/services/analytics-service";
+import { financialService } from "@/services/financial-service";
 
 /**
  * DEMO ONLY: restores every browser-stored collection to its seed data. The signed-in session is kept
@@ -38,6 +40,8 @@ export function resetAllDemoData() {
   benefitOverrideStore.reset();
   savedStore.reset();
   appointmentStore.reset();
+  analyticsService.reset();
+  financialService.reset();
   customBenefitStore.reset();
   freebieService.reset();
   offerService.reset();

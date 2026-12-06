@@ -17,8 +17,9 @@ export interface CollectionStore<T> {
 
 /** Bump when seed data changes shape so stale browser copies are discarded (v3: removed the reviewer demo account). */
 // v5: Phase 2 review (dates of birth, regional groups, internal badges, discounts, feature visibility, resources).
+// v6: regional analytics (targets, attribution, report access) and the Financial Readiness Center; new staff permissions.
 // Older browser copies are left untouched under their previous keys; the app simply re-seeds under the new ones.
-const STORAGE_VERSION = "v5";
+const STORAGE_VERSION = "v6";
 
 /** Fired when a change could not be written to browser storage. */
 export const STORAGE_ERROR_EVENT = "sitrep:storage-error";

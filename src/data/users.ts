@@ -41,6 +41,8 @@ const seeds: Seed[] = [
       "offers.manage", "services.manage", "appointments.manage",
       // Phase 2 review: dates of birth, Staff Only badges and resources. Regional groups are view-only for Sam.
       "members.view_dob", "badges.view_internal", "resources.manage",
+      // Financial Readiness Center: reviews and publishes the snapshots assigned to him; no settings or assumptions.
+      "financial.view", "financial.drafts", "financial.goals", "financial.internal_notes", "financial.publish", "financial.export", "financial.analytics",
     ],
   },
   { name: "Jordan Lee", email: "photos@sitrep.demo", role: "staff", userType: "civilian", createdAt: "2026-03-02", permissions: ["photos.upload"] },

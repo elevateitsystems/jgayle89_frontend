@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import {
   Award, BadgeCheck, BarChart3, CalendarDays, CreditCard, FileEdit, FileUp, HandCoins, Images, Landmark, LayoutDashboard,
   Megaphone, Receipt, Settings, ShieldCheck, Store, Tags, UserCog, Users, Wallet, Gift, Percent, ShoppingBag, ClipboardList, MessageSquare,
-  CalendarCheck, LineChart, History, MapPinned, BookOpen, ToggleRight, type LucideIcon,
+  CalendarCheck, LineChart, History, MapPinned, BookOpen, ToggleRight, Calculator, type LucideIcon,
 } from "lucide-react";
 import { AccessDenied } from "@/components/auth/access-gate";
 import { AppShell, type ShellNavGroup } from "@/components/dashboard/app-shell";
@@ -49,6 +49,7 @@ const sectionIcon: Record<AdminSectionId, LucideIcon> = {
   regions: MapPinned,
   resources: BookOpen,
   features: ToggleRight,
+  financial: Calculator,
 };
 
 function titleFor(pathname: string, user: Parameters<typeof sectionLabel>[0]) {

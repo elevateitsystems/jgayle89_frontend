@@ -9,7 +9,7 @@ import type { AppUser, Permission, UserRole } from "@/types";
  * Veteran / Civilian is a profile attribute (AppUser.userType), never a role here.
  */
 
-export const PERMISSION_AREAS = ["Listings", "Members & regions", "Reviews", "Membership & revenue", "Content", "System"] as const;
+export const PERMISSION_AREAS = ["Listings", "Members & regions", "Reviews", "Membership & revenue", "Financial readiness", "Content", "System"] as const;
 export type PermissionArea = (typeof PERMISSION_AREAS)[number];
 
 export interface PermissionInfo {
@@ -38,6 +38,7 @@ export const STAFF_PERMISSIONS: PermissionInfo[] = [
   { id: "users.manage", area: "Members & regions", label: "Manage members", description: "View, search and filter members and suspend or reactivate accounts." },
   { id: "members.view_dob", area: "Members & regions", label: "View dates of birth", description: "See private dates of birth and search by birthday.", capability: true },
   { id: "regions.manage", area: "Members & regions", label: "Manage regional groups", description: "Create, edit, delete and assign regional groups and teams. Without it, staff see only their own regions.", capability: true },
+  { id: "regional_targets.manage", area: "Members & regions", label: "Set regional targets", description: "Create and edit regional and employee performance targets, and credit accounts to the employee who acquired them.", capability: true },
   { id: "edits.review", area: "Reviews", label: "Review business edit requests", description: "Approve, reject or request changes to owner edit requests." },
   { id: "verification.review", area: "Reviews", label: "Review business verification", description: "Review badge requests and supporting documents." },
   { id: "sponsorships.review", area: "Reviews", label: "Review sponsorships", description: "Approve, reject and schedule sponsorship campaigns." },
@@ -52,6 +53,16 @@ export const STAFF_PERMISSIONS: PermissionInfo[] = [
   { id: "sponsorships.manage", area: "Membership & revenue", label: "Assign sponsorships", description: "Assign sponsorship packages and promotions to businesses." },
   { id: "services.manage", area: "Membership & revenue", label: "Manage services & orders", description: "Edit marketplace services and update the status of purchased services." },
   { id: "services.discounts", area: "Membership & revenue", label: "Apply service discounts", description: "Create promotions directly. Without it, staff can only request a discount for admin approval." },
+  { id: "financial.view", area: "Financial readiness", label: "View assigned financial profiles", description: "Open Financial Snapshot Management and the cases assigned to them." },
+  { id: "financial.view_all", area: "Financial readiness", label: "View every financial case", description: "See all members' cases, not only those assigned to them.", capability: true },
+  { id: "financial.drafts", area: "Financial readiness", label: "Create & edit snapshot drafts", description: "Verify inputs, add modules, findings and resources in drafts.", capability: true },
+  { id: "financial.assumptions", area: "Financial readiness", label: "Change planning assumptions", description: "Adjust a case's planning assumptions and proposed targets.", capability: true },
+  { id: "financial.goals", area: "Financial readiness", label: "Manage goals & action plans", description: "Edit member goals and the three-action plan in drafts.", capability: true },
+  { id: "financial.internal_notes", area: "Financial readiness", label: "View internal notes", description: "Read and write confidential staff notes. Never shown to members.", capability: true },
+  { id: "financial.publish", area: "Financial readiness", label: "Publish & revise snapshots", description: "Publish Financial Snapshots to members and issue revisions.", capability: true },
+  { id: "financial.export", area: "Financial readiness", label: "Download & export", description: "Download snapshot PDFs and export case lists.", capability: true },
+  { id: "financial.settings", area: "Financial readiness", label: "Manage financial settings", description: "Pricing, discounts, included appointments, availability, modules, assumptions and reference data." },
+  { id: "financial.analytics", area: "Financial readiness", label: "View financial analytics", description: "Aggregate booking, completion and publication figures. No personal financial records." },
   { id: "events.manage", area: "Content", label: "Manage events", description: "Add, edit, publish and delete events." },
   { id: "benefits.manage", area: "Content", label: "Manage benefits", description: "Edit entries in the veteran benefits directory." },
   { id: "resources.manage", area: "Content", label: "Manage resources", description: "Edit resources, their images and videos, and the Resources page banner." },
@@ -113,7 +124,8 @@ export type AdminSectionId =
   | "activity"
   | "regions"
   | "resources"
-  | "features";
+  | "features"
+  | "financial";
 
 type Requirement =
   | { kind: "backoffice" }
@@ -146,6 +158,7 @@ export const ADMIN_SECTIONS: (AdminSection & { group: AdminGroup })[] = [
   { id: "badges", group: "Listings & people", label: "Badges", staffLabel: "Badge Management", href: "/admin/badges", requires: anyOf("badges.manage", "badge_types.manage", "badges.view_internal", "badges.view_admin") },
   { id: "users", group: "Listings & people", label: "User Management", href: "/admin/users", requires: perm("users.manage") },
   { id: "regions", group: "Listings & people", label: "Regional Groups", staffLabel: "My Regions", href: "/admin/regions", requires: { kind: "backoffice" } },
+  { id: "financial", group: "Listings & people", label: "Financial Snapshots", href: "/admin/financial", requires: anyOf("financial.view", "financial.analytics", "financial.settings") },
   { id: "staff", group: "Listings & people", label: "Staff Management", href: "/admin/staff", requires: { kind: "admin" } },
   { id: "edit-requests", group: "Reviews", label: "Business Edit Requests", href: "/admin/edit-requests", requires: perm("edits.review") },
   { id: "verification", group: "Reviews", label: "Business Verification", href: "/admin/verification", requires: perm("verification.review") },
