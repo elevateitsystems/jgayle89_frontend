@@ -16,7 +16,9 @@ export type AuditArea =
   | "features"
   | "staff"
   | "subscriptions"
-  | "resources";
+  | "resources"
+  | "financial"
+  | "analytics";
 
 export interface AuditEntry {
   id: string;

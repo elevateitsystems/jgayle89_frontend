@@ -49,7 +49,7 @@ describe("navigation per access group", () => {
       [...ids(all)].sort(),
       [
         "activity", "ad-products", "advertising-reviews", "appointments", "badges", "benefits", "business-analytics", "business-offers", "businesses", "campaigns",
-        "categories", "dashboard", "edit-requests", "events", "freebies", "import", "payments", "photos", "plans", "regions", "reports", "resources", "service-orders",
+        "categories", "dashboard", "edit-requests", "events", "financial", "freebies", "import", "payments", "photos", "plans", "regions", "reports", "resources", "service-orders",
         "services", "settings", "sponsorship-approvals", "sponsorship-operations", "sponsorship-packages", "subscriptions", "users", "verification",
       ],
     );
@@ -131,7 +131,8 @@ describe("permissions registry", () => {
     assert.deepEqual([...ALL_PERMISSION_IDS].sort(), [
       "activity.view", "ad_products.manage", "advertising.review", "appointments.manage", "badge_types.manage", "badges.manage", "badges.view_admin",
       "badges.view_internal", "benefits.manage", "business_analytics.view", "businesses.manage", "campaigns.view", "categories.manage", "csv.import",
-      "edits.review", "events.manage", "members.view_dob", "offers.manage", "payments.view", "photos.upload", "plans.manage", "regions.manage", "reports.view",
+      "edits.review", "events.manage", "financial.analytics", "financial.assumptions", "financial.drafts", "financial.export", "financial.goals",
+      "financial.internal_notes", "financial.publish", "financial.settings", "financial.view", "financial.view_all", "members.view_dob", "offers.manage", "payments.view", "photos.upload", "plans.manage", "regional_targets.manage", "regions.manage", "reports.view",
       "resources.manage", "services.discounts", "services.manage", "settings.manage", "sponsorships.manage", "sponsorships.review", "subcategories.manage",
       "subscriptions.manage", "users.manage", "verification.review",
     ]);

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTrackEngagement } from "@/hooks/use-track-engagement";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Gallery, ResourceImage, VideoCard } from "./resource-media";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils";
 
 export function ResourceDetail({ id }: { id: string }) {
   const r = useResources().find((x) => x.id === id);
+  useTrackEngagement("resource_view", r && !r.hidden && !r.requiresFeature ? r.id : undefined);
   if (!r || r.hidden || r.requiresFeature) {
     return (
       <div className="container-page py-12">

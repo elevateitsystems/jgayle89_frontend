@@ -196,3 +196,38 @@ Frontend only. No backend, payment integration, Phase 3 or Phase 4 work.
 5. Real contact details, legal text and organisation name.
 6. How business owners join or claim a listing.
 
+
+---
+
+# Region analytics and Financial Readiness Center (Dec 2026)
+
+Source specs: *MissionSITREP region analytics* and *Mission SITREP Financial Snapshot Developer Spec*. Everything runs on demo data in the browser (storage version `v6`, so existing demo data resets once).
+
+## Region analytics — Admin → Reports & analytics → Regions, and `/admin/reports/regions/[id]`
+
+| Metric / feature | Data source today | Needs new tracking or backend |
+|---|---|---|
+| Members, new members, active paid, businesses, MRR, conversions, cancellations, churn | Users, subscriptions, plans, invoices (existing) | Server-side aggregation for scale |
+| Sponsorship revenue, services revenue, refunds, discounts | Campaigns, service orders, invoices, subscription discounts (existing) | Payment-processor reconciliation (actual received vs. booked) |
+| Appointments, verified listings | Appointments, badge assignments (existing) | — |
+| Acquired by / maintained by | New attribution store, seeded | Persist on sign-up and on staff actions |
+| Directory searches, profile, resource and benefit views | Seeded sample, plus live events recorded in this browser (no search terms stored) | Server-side event collection (labelled “sample” in the UI) |
+| Targets, leaderboard, report access per employee | New stores; admin-editable | Persisted tables, plus enforcement in the API |
+
+Company totals count each member, business and payment once, even when regional groups overlap. Target status is based on pace: at least 110 % is ahead, 90–110 % is on track, below 90 % is behind. After the period ends a target is met or missed. The method is shown in the UI.
+
+## Financial Readiness Center
+
+- **Member:** Financial Tools (veterans) and Financial Education (civilians) both open the 10-tab center. The original budget and home-loan calculators and the resource library are kept. Published, live and hypothetical figures are always labelled.
+- **Staff:** `/admin/financial` has the case list and filters, aggregate analytics and settings. `/admin/financial/[id]` is the case workspace. The printable report is at `/financial-report/[id]`, and is saved as a PDF from the browser's print dialog.
+- **Calculations:** `src/features/financial/engine.ts` (version `2026.12-1`) is pure and covered by unit tests against the spec's worked examples.
+
+### Backend required before production
+
+1. **Encrypted storage.** Questionnaires, drafts, live profiles and published reports all need it, with the snapshots kept immutable and versioned. Enforce the `financial.*` permissions in the API and audit every read of financial data.
+2. **Payments.** Stripe Checkout and webhooks for assessment fees and refunds. `financialService.pay` is a demo stand-in.
+3. **Scheduling.** Staff calendars, a video-meeting link, and 24-hour reminders for questionnaires and milestones.
+4. **Server-side delivery.** PDF rendering, file storage and member notification via a queue with retries. The UI already shows delivery status separately from publication.
+5. **Idempotent publish endpoint.** Accept an idempotency key; the demo uses the draft save time.
+6. **Reference data.** Pay tables, BAH, TSP limits and VA funding fees, maintained with sources and review dates. None of these values are built into calculations; members enter their own LES figures.
+7. **Retention policy.** Retention and deletion jobs, and consent records.

@@ -23,7 +23,7 @@ export interface StaffTeam {
   memberIds: string[];
 }
 
-export type SavedSearchScope = "members" | "businesses";
+export type SavedSearchScope = "members" | "businesses" | "reports";
 
 export interface SavedSearch {
   id: string;

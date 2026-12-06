@@ -2,7 +2,7 @@
 
 import { PageHeader } from "@/components/admin/page-header";
 import { AccountSummary, ProfileCard } from "@/components/account/account-client";
-import { FinancialCalculator } from "@/components/dashboard/financial-calculator";
+import { FinancialCenter } from "@/components/financial/financial-center";
 import { MemberOverview } from "@/components/dashboard/member-overview";
 import { OwnerOverview } from "@/components/dashboard/owner-overview";
 import { Panel } from "@/components/dashboard/panel";
@@ -11,7 +11,7 @@ import { MembershipManager } from "@/components/membership/membership-manager";
 import { Switch } from "@/components/ui/switch";
 import { personaOf } from "@/features/dashboard/nav";
 import { useSession } from "@/hooks/use-session";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import type { AppUser } from "@/types";
 
 const asAudience = (u: AppUser) => (u.userType === "veteran" ? "veteran" : "civilian") as "veteran" | "civilian";
@@ -35,36 +35,24 @@ export function MyMembershipPage() {
   );
 }
 
+/** Financial Tools → Financial Readiness Center (budget/home-loan calculators and the resource library live inside it). */
 export function FinancialToolsPage() {
-  const user = useSession();
-  if (!user) return null;
-  const audience = asAudience(user);
   return (
-    <>
-      <PageHeader title="Financial tools" description="Planning calculators and trusted guides. Basic tools are free; advanced planners come with a paid plan." />
-      <div className="space-y-8">
-        <FinancialCalculator audience={audience} userId={user.id} />
-        <section aria-labelledby="fin-guides">
-          <h2 id="fin-guides" className="mb-4 text-xl font-semibold text-olive-950">Guides &amp; tools</h2>
-          <ResourceCatalog kinds={["financial-tool", "financial-education"]} audience={audience} userId={user.id} searchLabel="Search financial resources" />
-        </section>
-      </div>
-    </>
+    <Suspense fallback={null}>
+      <FinancialCenter />
+    </Suspense>
   );
 }
 
+/**
+ * Civilian → Financial Education. Civilians reach the Financial Readiness Center (personal Financial Snapshot,
+ * calculators, budget, goals) from here; the education library is its "Guides & Resources" tab.
+ */
 export function FinancialEducationPage() {
-  const user = useSession();
-  if (!user) return null;
-  const audience = asAudience(user);
   return (
-    <>
-      <PageHeader title="Financial education" description="Plain-language guidance on credit, saving, homebuying and protecting your family's finances." />
-      <div className="space-y-8">
-        <ResourceCatalog kinds={["financial-education", "financial-tool"]} audience={audience} userId={user.id} searchLabel="Search financial education" />
-        <FinancialCalculator audience={audience} userId={user.id} />
-      </div>
-    </>
+    <Suspense fallback={null}>
+      <FinancialCenter />
+    </Suspense>
   );
 }
 

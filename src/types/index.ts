@@ -18,6 +18,8 @@ export * from "./discounts";
 export * from "./features";
 export * from "./staff";
 export * from "./resources";
+export * from "./financial";
+export * from "./analytics";
 
 export type ListingStatus = "active" | "pending" | "draft";
 export type EventStatus = "published" | "draft";
@@ -228,7 +230,18 @@ export type Permission =
   | "reports.view"
   | "business_analytics.view"
   | "activity.view"
-  | "settings.manage";
+  | "settings.manage"
+  | "regional_targets.manage"
+  | "financial.view"
+  | "financial.view_all"
+  | "financial.drafts"
+  | "financial.assumptions"
+  | "financial.goals"
+  | "financial.internal_notes"
+  | "financial.publish"
+  | "financial.export"
+  | "financial.settings"
+  | "financial.analytics";
 
 export type UserStatus = "active" | "suspended";
 

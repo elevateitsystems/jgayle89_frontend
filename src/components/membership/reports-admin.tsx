@@ -5,7 +5,7 @@ import { BadgeCheck, CircleDollarSign, Megaphone, ShieldCheck } from "lucide-rea
 import { BarChart, HBarList } from "@/components/admin/charts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OperationsReports } from "@/components/admin/operations-reports";
-import { RegionReport } from "@/components/admin/region-report";
+import { RegionAnalytics } from "@/components/admin/region-analytics/region-analytics";
 import { PageHeader } from "@/components/admin/page-header";
 import { Panel, StatCard } from "@/components/dashboard/panel";
 import { useCampaigns } from "@/features/advertising/hooks";
@@ -102,7 +102,7 @@ export function ReportsAdmin() {
         </Panel>
       </div>
         </TabsContent>
-        <TabsContent value="regions"><RegionReport /></TabsContent>
+        <TabsContent value="regions"><RegionAnalytics /></TabsContent>
       </Tabs>
     </>
   );

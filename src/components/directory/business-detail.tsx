@@ -27,6 +27,7 @@ import { HiringChip } from "@/components/business/hiring-toggle";
 import { SocialLinksList } from "@/components/business/social-links";
 import { StatusPill } from "@/components/dashboard/status-pill";
 import { useBusinessBadges } from "@/features/badges/hooks";
+import { useTrackEngagement } from "@/hooks/use-track-engagement";
 import { useFeatureAccess } from "@/hooks/use-features";
 import { canUseFeature } from "@/lib/site-features";
 import { formatDate } from "@/lib/date";
@@ -53,6 +54,7 @@ import { cn } from "@/lib/utils";
 
 export function BusinessDetail({ slug }: { slug: string }) {
   const { business: b, loading } = useBusiness({ slug });
+  useTrackEngagement("profile_view", b?.id);
   const { businesses } = usePublicBusinesses();
   const { categoryById } = useCategories();
   const settings = useSiteSettings();

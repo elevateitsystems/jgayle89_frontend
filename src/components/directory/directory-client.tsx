@@ -19,6 +19,7 @@ import { usePublicBusinesses } from "@/hooks/use-businesses";
 import { useCategories } from "@/hooks/use-categories";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useDirectoryFilters, type DirectoryView } from "@/hooks/use-directory-filters";
+import { useTrackEngagement } from "@/hooks/use-track-engagement";
 import { activeFilterCount, filterBusinesses } from "@/lib/business-filters";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +40,8 @@ export function DirectoryClient() {
   // Typing is debounced for the filtering pass so large lists stay snappy.
   const debouncedQ = useDebouncedValue(filters.q, 150);
   const debouncedLoc = useDebouncedValue(filters.location, 150);
+  // Regional engagement analytics: counts a search, never stores what was searched.
+  useTrackEngagement("directory_search", undefined, [debouncedQ.trim(), debouncedLoc.trim(), filters.category].filter(Boolean).join("|") || undefined);
 
   // Badge ids the viewer may not see (internal badges, or ones that no longer exist) are ignored.
   const shownBadges = useMemo(() => filters.badges.filter((id) => badges.some((b) => b.id === id)), [filters.badges, badges]);

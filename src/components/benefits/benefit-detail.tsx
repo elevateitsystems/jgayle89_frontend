@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTrackEngagement } from "@/hooks/use-track-engagement";
 import { ArrowLeft, ExternalLink, Info } from "lucide-react";
 import { AssistanceButton } from "@/components/membership/assistance-button";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -15,6 +16,7 @@ import type { Benefit } from "@/types";
 
 export function BenefitDetail({ benefit: b }: { benefit: Benefit }) {
   const backHref = b.state ? `/benefits?state=${b.state}` : "/benefits";
+  useTrackEngagement("benefit_view", b.id);
   return (
     <div className="container-page py-8 sm:py-12">
       <Link href={backHref} className="inline-flex items-center gap-1.5 text-sm font-medium text-olive-700 hover:text-olive-900">
